@@ -67,9 +67,14 @@ Charts slide is authored first, on the template opened from it. New templates st
 renderer catalog, so the slide can't be authored later in the order.
 
 Studio trusts the seed because its bytes match the bundle compiled into Studio. If Studio stops
-shipping that version, opening the seed reports a plugin mismatch, and you need a new seed. Make one
-in a blank template: open **Window > Plugins > Chart**, click any chart type, delete the chart that
-appears, and save the template over `carousel/charts-seed.ogs`. Deleting the chart keeps the pin.
+shipping that build, charts made from the seed still draw in Studio but can't be exported, and you
+need a new seed. Make one in a blank template: open **Window > Plugins > Chart**, click any chart
+type, delete the chart that appears, and save the template over `carousel/charts-seed.ogs`. Deleting
+the chart keeps the pin.
+
+**The seed is out of date.** Studio 0.34 rebuilt its Chart.js bundle under the same version number,
+1.3.1, and the seed still holds the build of Studio 0.30 to 0.33. `feature-reel.ogs` itself was moved
+to the current build on 2026-11-30, so `export.mjs` works; make a new seed before you run `build.mjs`.
 
 ### The editor screenshots
 

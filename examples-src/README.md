@@ -9,6 +9,16 @@ race-telemetry, shader-background and lottie-pulse.
 
 Pixel Art Dinosaur Animation has its own script, in `dino-run/`: see its part below.
 
+The chart set, `charts.ogs`, is not built by a script. It is a template set of nine chart templates, and
+each template is exported by itself, as `graphics/charts.ograf.zip` (02 - Bar) and
+`graphics/charts-<kind>.ograf.zip`. Two things to know before exporting it again:
+
+- Studio exports a chart only on a Chart.js renderer build it has installed and trusts, and a set saved
+  by another Studio build can carry a different one under the same version number. The set was moved to
+  the build Studio ships since 0.34 (1.3.1, `8480b662`) on 2026-11-30.
+- The set's canvas has a colour, and Studio puts a canvas colour into the package. The site plays the
+  charts over its own backdrop, so make the canvas transparent before exporting, and don't save that.
+
 `npm run graphics` copies each `.ogs` to `static/graphics`, and the player's caption links to it. The
 prompt, model and generation time on each page live in `origin` in `src/data/examples.ts`. The time
 is estimated from the session records and counts writing and building only. When you rebuild a
