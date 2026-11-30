@@ -4,6 +4,7 @@
 //   graphics/<slug>.ograf.zip  ->  static/graphics/<slug>/            extracted package
 //                                  static/graphics/<slug>.ograf.zip   download copy
 //                                  src/data/graphics.json             manifest URLs for pages
+//   static/img/posters/<slug>.webp ->  named in graphics.json, for the player to show first
 //   examples-src/<slug>.ogs    ->  static/graphics/<slug>.ogs         editable source to download
 //
 // The home page's reel also gets its script minified in the extracted copy: Studio exports the playback
@@ -87,6 +88,8 @@ for (const zipName of zips) {
     bytes: bytes.length,
     source: hasSource ? `/graphics/${slug}.ogs` : null,
     sourceBytes: hasSource ? fs.statSync(sourceFile).size : 0,
+    // A picture of the graphic for its player to show first, made by `npm run posters`.
+    poster: fs.existsSync(path.join(siteRoot, 'static', 'img', 'posters', `${slug}.webp`)) ? `/img/posters/${slug}.webp` : null,
     // Plain values only: what OGrafExample's form can edit.
     fields: Object.values(manifest.schema?.properties ?? {}).filter((field) =>
       ['string', 'number', 'integer', 'boolean'].includes(field.type),

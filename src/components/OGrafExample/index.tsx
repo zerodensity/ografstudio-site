@@ -3,6 +3,7 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import graphics from '@site/src/data/graphics.json';
 import {useMovableBar} from '../MovableBar';
+import {pictureShown, TIMED_PICTURE} from '../pictureShown';
 import {BackdropCamera, BackdropPicker, useBackdropStyle} from '../PlayerBackdrop';
 import type {OGrafPlayer} from './ograf-player';
 import styles from './styles.module.css';
@@ -87,8 +88,10 @@ interface Props {
   /** In fullscreen on a phone, show the graphic in landscape however the phone is held. */
   landscapeFullscreen?: boolean;
   /**
-   * A picture of the graphic as it stands when it has loaded, for one that is in the picture before its
-   * Take in. The frame shows it until the graphic is there, so the page never opens on an empty frame.
+   * A picture the frame shows until the graphic has loaded, so the page never opens on an empty frame and the
+   * package starts only once the picture is on screen. The build names one for each example that has a file in
+   * static/img/posters (`npm run posters`). A page passes its own for a graphic that is in the picture before
+   * its Take in, where the poster has to be that first frame.
    */
   poster?: string;
   /** Where a graphic's data comes from, under the player. */
@@ -310,6 +313,9 @@ function SignalIcon(): ReactNode {
   );
 }
 
+/** What a poster says to a reader who can't see it. */
+const posterAlt = (name: string) => `${name}: a picture of the graphic, shown until it has loaded`;
+
 /** How many form fields and buttons the build counted for a graphic, or the room a page asks for. */
 function formRoom({slug, reserveFields = 0, reserveActions = 0, formFields}: Props): {fields: number; actions: number} {
   const entry = graphics[slug];
@@ -399,7 +405,9 @@ function LivePlayer({
   const room = formRoom({slug, reserveFields, reserveActions, formFields});
   const playerUrl = useBaseUrl('/player/ograf-player.js');
   const manifestUrl = useBaseUrl(entry.manifest);
-  const posterUrl = useBaseUrl(poster);
+  const posterUrl = useBaseUrl(poster ?? entry.poster ?? undefined);
+  const hasPoster = Boolean(poster ?? entry.poster);
+  const posterRef = useRef<HTMLImageElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<OGrafPlayer | null>(null);
@@ -617,6 +625,11 @@ function LivePlayer({
     if (feed) container.addEventListener('ograf-function-error', restart);
     (async () => {
       try {
+        // The poster shows first. A package fetched and run with the page kept it off the screen.
+        if (posterRef.current) {
+          await pictureShown(posterRef.current);
+          if (disposed) return;
+        }
         // The player imports each graphic's main.js itself, so it must stay out of the bundle.
         const module = (await import(/* webpackIgnore: true */ playerUrl)) as PlayerModule;
         mounted = await module.mountOGrafGraphic({container, manifestUrl, signal: abort.signal});
@@ -867,7 +880,7 @@ function LivePlayer({
   const ready = status === 'on-air' || status === 'off-air';
   /** A graphic that is still coming in can be taken out or played again: either cuts the way in short. */
   const comingIn = status === 'coming-in';
-  const posterShown = poster && (status === 'waiting' || status === 'loading' || status === 'returning');
+  const posterShown = hasPoster && (status === 'waiting' || status === 'loading' || status === 'returning');
 
   const takeIn = () => {
     takeOver();
@@ -951,7 +964,9 @@ function LivePlayer({
         onPointerMove={expanded ? wakeBar : undefined}>
         <BackdropCamera />
         {/* Pressing on the picture, such as on a button a graphic has inside it, takes over from the show. */}
-        {posterShown && <img className={styles.poster} src={posterUrl} alt={`${entry.name}: the first frame`} />}
+        {posterShown && (
+          <img ref={posterRef} className={styles.poster} src={posterUrl} alt={posterAlt(entry.name)} fetchPriority="high" {...TIMED_PICTURE} />
+        )}
         <div ref={viewportRef} className={styles.viewport} onPointerDown={showOn ? takeOver : undefined} />
         {status === 'loading' && (
           <div className={styles.overlay}>
@@ -1075,7 +1090,8 @@ function LivePlayer({
 
 /** A live, interactive OGraf graphic from graphics/, played with the OGraf web player. */
 export default function OGrafExample(props: Props): ReactNode {
-  const posterUrl = useBaseUrl(props.poster);
+  const poster = props.poster ?? graphics[props.slug].poster ?? undefined;
+  const posterUrl = useBaseUrl(poster);
   const room = formRoom(props);
   const entry = graphics[props.slug];
   // The page as it is served, until its scripts run: the frame, with a poster where there is one (the browser
@@ -1084,8 +1100,8 @@ export default function OGrafExample(props: Props): ReactNode {
   const served = (
     <figure className={styles.example} aria-label={props.label ?? `${entry.name}, live OGraf graphic`}>
       <div className={styles.frame}>
-        {props.poster && (
-          <img className={styles.poster} src={posterUrl} alt={`${entry.name}: the first frame`} fetchPriority="high" />
+        {poster && (
+          <img className={styles.poster} src={posterUrl} alt={posterAlt(entry.name)} fetchPriority="high" {...TIMED_PICTURE} />
         )}
       </div>
       {!props.reserveFields && props.sources && (

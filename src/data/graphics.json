@@ -6,6 +6,7 @@
     "bytes": 501478,
     "source": "/graphics/bug.ogs",
     "sourceBytes": 295892,
+    "poster": "/img/posters/bug.webp",
     "fields": 2,
     "actions": 0
   },
@@ -16,6 +17,7 @@
     "bytes": 1373635,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -26,6 +28,7 @@
     "bytes": 1386311,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -36,6 +39,7 @@
     "bytes": 1374665,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -46,6 +50,7 @@
     "bytes": 1374122,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -56,6 +61,7 @@
     "bytes": 1385136,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -66,6 +72,7 @@
     "bytes": 1386934,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -76,6 +83,7 @@
     "bytes": 1390669,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -86,6 +94,7 @@
     "bytes": 1372297,
     "source": null,
     "sourceBytes": 0,
+    "poster": null,
     "fields": 6,
     "actions": 0
   },
@@ -96,6 +105,7 @@
     "bytes": 1374473,
     "source": "/graphics/charts.ogs",
     "sourceBytes": 1837546,
+    "poster": "/img/posters/charts.webp",
     "fields": 6,
     "actions": 0
   },
@@ -106,6 +116,7 @@
     "bytes": 504164,
     "source": "/graphics/clock.ogs",
     "sourceBytes": 314101,
+    "poster": "/img/posters/clock.webp",
     "fields": 3,
     "actions": 0
   },
@@ -116,6 +127,7 @@
     "bytes": 506243,
     "source": "/graphics/countdown.ogs",
     "sourceBytes": 350339,
+    "poster": "/img/posters/countdown.webp",
     "fields": 5,
     "actions": 4
   },
@@ -126,6 +138,7 @@
     "bytes": 981452,
     "source": "/graphics/dino-run.ogs",
     "sourceBytes": 3897556,
+    "poster": null,
     "fields": 5,
     "actions": 0
   },
@@ -136,6 +149,7 @@
     "bytes": 5790603,
     "source": "/graphics/feature-reel.ogs",
     "sourceBytes": 2131654,
+    "poster": null,
     "fields": 0,
     "actions": 4
   },
@@ -146,6 +160,7 @@
     "bytes": 1594020,
     "source": "/graphics/live-markets.ogs",
     "sourceBytes": 2493281,
+    "poster": "/img/posters/live-markets.webp",
     "fields": 8,
     "actions": 9
   },
@@ -156,6 +171,7 @@
     "bytes": 868716,
     "source": "/graphics/lottie-pulse.ogs",
     "sourceBytes": 19205,
+    "poster": "/img/posters/lottie-pulse.webp",
     "fields": 0,
     "actions": 0
   },
@@ -166,6 +182,7 @@
     "bytes": 509692,
     "source": "/graphics/lower-third.ogs",
     "sourceBytes": 355000,
+    "poster": "/img/posters/lower-third.webp",
     "fields": 4,
     "actions": 0
   },
@@ -176,6 +193,7 @@
     "bytes": 1435972,
     "source": "/graphics/race-telemetry.ogs",
     "sourceBytes": 4446360,
+    "poster": "/img/posters/race-telemetry.webp",
     "fields": 2,
     "actions": 0
   },
@@ -186,6 +204,7 @@
     "bytes": 494691,
     "source": "/graphics/rankings.ogs",
     "sourceBytes": 647893,
+    "poster": "/img/posters/rankings.webp",
     "fields": 5,
     "actions": 3
   },
@@ -196,6 +215,7 @@
     "bytes": 511498,
     "source": "/graphics/scoreboard.ogs",
     "sourceBytes": 404675,
+    "poster": "/img/posters/scoreboard.webp",
     "fields": 7,
     "actions": 6
   },
@@ -206,6 +226,7 @@
     "bytes": 1048727,
     "source": "/graphics/shader-background.ogs",
     "sourceBytes": 17332,
+    "poster": "/img/posters/shader-background.webp",
     "fields": 3,
     "actions": 0
   },
@@ -216,6 +237,7 @@
     "bytes": 508988,
     "source": "/graphics/ticker.ogs",
     "sourceBytes": 302026,
+    "poster": "/img/posters/ticker.webp",
     "fields": 7,
     "actions": 0
   },
@@ -226,6 +248,7 @@
     "bytes": 1162143,
     "source": "/graphics/weather-strap.ogs",
     "sourceBytes": 397548,
+    "poster": "/img/posters/weather-strap.webp",
     "fields": 3,
     "actions": 0
   },
@@ -236,6 +259,7 @@
     "bytes": 2764992,
     "source": "/graphics/weather.ogs",
     "sourceBytes": 6420924,
+    "poster": "/img/posters/weather.webp",
     "fields": 3,
     "actions": 1
   }

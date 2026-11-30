@@ -111,6 +111,9 @@ server. See [carousel/README.md](carousel/README.md) to change or rebuild it.
   `SITE=http://localhost:3000` to use `npm start` instead), and add
   `image: /img/share/<slug>.jpg?v=1` to the page's front matter. When you remake a card, raise its
   `?v=`: chat apps keep the picture they once fetched from an address.
+  Last, `npm run posters -- <slug>` makes `static/img/posters/<slug>.webp`, the picture the player shows
+  until the graphic has loaded. The page is served with it, and the graphic starts once it is on screen.
+  Run it again when the graphic's look changes.
 
 Pages use plain Markdown (`.md`) unless they need components (`.mdx`). The build fails on broken
 links, so check with `npm run build` before pushing.

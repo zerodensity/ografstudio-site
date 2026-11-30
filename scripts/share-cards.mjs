@@ -7,6 +7,13 @@
 //   npm run share-cards -- weather rankings     just these
 //   SITE=http://localhost:3000 npm run share-cards -- my-new-example     from `npm start`
 //
+// With --posters it writes each example's poster instead: the graphic as it stands just after it has come on
+// air, on a clear background, to static/img/posters/<slug>.webp. The page is served with that picture in the
+// player, and the graphic starts once it is on screen (see OGrafExample).
+//
+//   npm run posters                             every example, from the live site
+//   npm run posters -- weather                  just this one
+//
 // Needs Google Chrome; set CHROME to its path if it isn't in the usual place. Analytics requests are
 // blocked, so the visits aren't counted. When a card changes, raise the `?v=` in its page's `image:`:
 // chat apps keep the picture they once fetched from an address.
@@ -19,6 +26,15 @@ import { fileURLToPath } from 'node:url';
 const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = (process.env.SITE ?? 'https://ografstudio.org').replace(/\/$/, '');
 const OUT = path.join(siteRoot, 'static', 'img', 'share');
+const POSTERS = process.argv.includes('--posters');
+const POSTER_OUT = path.join(siteRoot, 'static', 'img', 'posters');
+const POSTER_WIDTH = 960;
+/** A poster shows the graphic as a visitor first meets it: on air, with its way in just finished. */
+const POSTER_STEPS = [2500];
+/** Rankings plays by itself from the start, so its poster is the board before the first vote. */
+const POSTER_SCENES = { rankings: ['Start over', 1500] };
+/** Pages that bring a poster of their own, drawn for them. */
+const OWN_POSTER = new Set(['dino-run']);
 const PORT = Number(process.env.CDP_PORT ?? 9531);
 const CARD = { width: 1200, height: 630 };
 // Teams shows a small square cut from the middle of the card, about its middle 790 px, so a small graphic
@@ -120,7 +136,7 @@ async function openTab() {
 }
 
 /** The graphic on a clear background, and where it sits in its frame: a picture at twice the frame's size. */
-async function takeGraphic(tab, slug) {
+async function takeGraphic(tab, slug, steps = SCENES[slug]?.steps ?? DEFAULT_STEPS) {
   await tab.send('Network.enable');
   await tab.send('Network.setBlockedURLs', {
     urls: ['*googletagmanager.com*', '*google-analytics.com*', '*analytics.google.com*', '*doubleclick.net*'],
@@ -134,7 +150,7 @@ async function takeGraphic(tab, slug) {
     if ((await status()) === 'On air') break;
     if (i === 119) throw new Error(`${slug} never came on air (${await status()})`);
   }
-  for (const step of SCENES[slug]?.steps ?? DEFAULT_STEPS) {
+  for (const step of steps) {
     if (typeof step === 'number') {
       await sleep(step);
       continue;
@@ -195,6 +211,28 @@ async function bounds(tab, png) {
   })()`);
 }
 
+/**
+ * A picture as a WebP of POSTER_WIDTH, clear where the graphic is clear. It is exactly 16:9, as the player's
+ * frame is: the picture was cut a pixel inside the frame, and a poster that doesn't quite fill the frame is
+ * smaller than a graphic that does, so the browser would count the graphic as the page's largest paint again.
+ */
+async function poster(tab, png) {
+  return tab.evaluate(`(async () => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,${png}';
+    await image.decode();
+    const height = ${Math.round((POSTER_WIDTH * 9) / 16)};
+    const canvas = new OffscreenCanvas(${POSTER_WIDTH}, height);
+    const g = canvas.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(image, 0, 0, ${POSTER_WIDTH}, height);
+    const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/webp', quality: 0.84 })).arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  })()`);
+}
+
 /** The card: the graphic in the site's colours, at 1200 × 630, drawn in the tab, which it takes over. */
 async function card(work, png, size, mode) {
   let box = '';
@@ -226,21 +264,30 @@ async function card(work, png, size, mode) {
   return work.picture(undefined, 'jpeg');
 }
 
-const wanted = process.argv.slice(2);
+const wanted = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const slugs = readdirSync(path.join(siteRoot, 'examples'))
   .filter((name) => /\.mdx?$/.test(name) && !name.startsWith('index.'))
   .map((name) => name.replace(/\.mdx?$/, ''))
-  .filter((slug) => wanted.length === 0 || wanted.includes(slug));
+  .filter((slug) => wanted.length === 0 || wanted.includes(slug))
+  .filter((slug) => !POSTERS || !OWN_POSTER.has(slug));
 const unknown = wanted.filter((slug) => !slugs.includes(slug));
 if (unknown.length > 0) throw new Error(`No example page for: ${unknown.join(', ')}`);
 
-mkdirSync(OUT, { recursive: true });
+mkdirSync(POSTERS ? POSTER_OUT : OUT, { recursive: true });
 const chrome = await startChrome();
 let failed = 0;
 try {
   for (const slug of slugs) {
     const tab = await openTab();
     try {
+      if (POSTERS) {
+        const { whole } = await takeGraphic(tab, slug, POSTER_SCENES[slug] ?? POSTER_STEPS);
+        if (!(await bounds(tab, whole))) throw new Error(`${slug}: the graphic is empty`);
+        const webp = Buffer.from(await poster(tab, whole), 'base64');
+        writeFileSync(path.join(POSTER_OUT, `${slug}.webp`), webp);
+        console.log(`${slug}: ${Math.round(webp.length / 1024)} KB`);
+        continue;
+      }
       const { frame, whole } = await takeGraphic(tab, slug);
       const found = await bounds(tab, whole);
       if (!found) throw new Error(`${slug}: the graphic is empty`);

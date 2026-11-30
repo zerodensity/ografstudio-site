@@ -13,17 +13,26 @@
   background: conic-gradient(#1d2028 25%, #2a2d36 0 50%, #1d2028 0 75%, #2a2d36 0) 0 0 / 24px 24px;
 }
 
+/* The half-pixel trim keeps the poster the page's largest paint. Poster and graphic fill the same frame, but
+   the browser rounds the poster's width down to a whole pixel, so a graphic with a full-frame picture counted
+   as a hair larger and became the largest paint again, seconds later. */
 .viewport {
   position: absolute;
   inset: 0;
+  clip-path: inset(0.5px);
 }
 
-/* A picture of the graphic's first frame, under the stage until the graphic is on it. */
-.poster {
+/* A picture of the graphic, under the stage until the graphic is on it. The selector outweighs the site's
+   rule for pictures in a page, which gave it a border and round corners: it fills its frame squarely, like the
+   graphic that takes its place. Round corners also made the browser count it smaller than that graphic, and
+   so not as the page's largest paint. */
+.frame .poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  border: 0;
+  border-radius: 0;
   object-fit: contain;
 }
 
