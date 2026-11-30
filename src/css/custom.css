@@ -67,6 +67,18 @@ h3 {
   word-spacing: 0.07em;
 }
 
+/* Links in running text. Colour alone doesn't mark a link for everyone, so they are underlined. */
+.markdown :is(p, li, td, dd) a:not(.button) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* The link blue on inline code's grey fell just short of 4.5:1 in the dark theme. */
+[data-theme='dark'] .markdown a code {
+  color: var(--ifm-color-primary-light);
+}
+
 .footer--dark {
   --ifm-footer-background-color: #060913;
 }

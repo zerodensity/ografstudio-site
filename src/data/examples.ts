@@ -44,7 +44,7 @@ export const examples: Example[] = [
     slug: 'lower-third',
     title: 'Lower third',
     summary: 'A name strap with one Style field that restyles it for news, breaking or sport.',
-    image: '/img/examples/lower-third.png',
+    image: '/img/examples/lower-third.webp',
     level: 'Basic',
     tags: ['Recipe', 'Value maps', 'Rules'],
     origin: afterwards(
@@ -56,7 +56,7 @@ export const examples: Example[] = [
     slug: 'scoreboard',
     title: 'Scoreboard',
     summary: 'Goal buttons, a match clock and a leader highlight that all run inside the graphic.',
-    image: '/img/examples/scoreboard.png',
+    image: '/img/examples/scoreboard.webp',
     level: 'Intermediate',
     tags: ['Recipe', 'Custom actions', 'Sport'],
     origin: afterwards(
@@ -68,7 +68,7 @@ export const examples: Example[] = [
     slug: 'ticker',
     title: 'Ticker',
     summary: 'A native crawl with speed, direction, right-to-left text and update timing on the form.',
-    image: '/img/examples/ticker.png',
+    image: '/img/examples/ticker.webp',
     level: 'Basic',
     tags: ['Recipe', 'Native ticker'],
     origin: afterwards(
@@ -80,7 +80,7 @@ export const examples: Example[] = [
     slug: 'countdown',
     title: 'Countdown',
     summary: 'Start, Pause, Reset and Restart buttons, overtime, and an alarm the graphic fires itself.',
-    image: '/img/examples/countdown.png',
+    image: '/img/examples/countdown.webp',
     level: 'Intermediate',
     tags: ['Recipe', 'Timer', 'Alarms'],
     origin: afterwards(
@@ -92,7 +92,7 @@ export const examples: Example[] = [
     slug: 'clock',
     title: 'Clock',
     summary: 'A live clock an operator or feed can switch between UTC and any time zone, on air.',
-    image: '/img/examples/clock.png',
+    image: '/img/examples/clock.webp',
     level: 'Basic',
     tags: ['Recipe', 'Clock'],
     origin: afterwards(
@@ -104,7 +104,7 @@ export const examples: Example[] = [
     slug: 'bug',
     title: 'Bug / DOG',
     summary: 'A channel identifier with a channel list and a pulsing live indicator.',
-    image: '/img/examples/bug.png',
+    image: '/img/examples/bug.webp',
     level: 'Basic',
     tags: ['Recipe', 'Branding'],
     origin: afterwards(
@@ -116,7 +116,7 @@ export const examples: Example[] = [
     slug: 'rankings',
     title: 'Rankings',
     summary: 'A jury vote for a TV show: juries give points, and the board scores and reranks itself.',
-    image: '/img/examples/rankings.png',
+    image: '/img/examples/rankings.webp',
     level: 'Advanced',
     tags: ['Function', 'Runtime collection', 'Game show'],
     origin: {
@@ -131,7 +131,7 @@ export const examples: Example[] = [
     slug: 'live-markets',
     title: 'Live markets',
     summary: 'A markets dashboard playing real prices from a public feed, with a chart you can click and read.',
-    image: '/img/examples/live-markets.png',
+    image: '/img/examples/live-markets.webp',
     level: 'Advanced',
     tags: ['Live data', 'Function', 'Interactive'],
     origin: {
@@ -149,7 +149,7 @@ export const examples: Example[] = [
     slug: 'weather',
     title: 'Europe weather',
     summary: 'A five-step weather show for a presenter on a live forecast, with touch buttons and see-through rain and snow.',
-    image: '/img/examples/weather.png',
+    image: '/img/examples/weather.webp',
     level: 'Advanced',
     tags: ['Live data', 'Steps', 'Shader', 'Function', 'Interactive'],
     origin: {
@@ -167,7 +167,7 @@ export const examples: Example[] = [
     slug: 'weather-strap',
     title: 'Weather strap',
     summary: 'A weather strap for news bulletins on a live forecast. Rain or snow falls inside its icon box.',
-    image: '/img/examples/weather-strap.png',
+    image: '/img/examples/weather-strap.webp',
     level: 'Intermediate',
     tags: ['Live data', 'Shader', 'Function'],
     origin: {
@@ -182,7 +182,7 @@ export const examples: Example[] = [
     slug: 'race-telemetry',
     title: 'Race telemetry',
     summary: 'The last lap of a real Grand Prix, redrawn from public telemetry: every car on the map, a timing tower and two cars fighting for the win.',
-    image: '/img/examples/race-telemetry.png',
+    image: '/img/examples/race-telemetry.webp',
     level: 'Advanced',
     tags: ['Real data', 'Rules', 'Timer', 'Animation'],
     origin: {
@@ -197,7 +197,7 @@ export const examples: Example[] = [
     slug: 'dino-run',
     title: 'Pixel Art Dinosaur Animation',
     summary: 'A 15-second pixel-art cartoon with sound: a dinosaur runs, jumps, eats and grows, until the camera pulls back on a surprise.',
-    image: '/img/examples/dino-run.png',
+    image: '/img/examples/dino-run.webp',
     level: 'Advanced',
     tags: ['Animation', 'Sound', 'Value maps', 'Rules'],
     origin: {
@@ -216,7 +216,7 @@ export const examples: Example[] = [
     slug: 'charts',
     title: 'Chart set',
     summary: "Nine chart templates sharing four team values, with bars that grow in order and circular charts that sweep from 12 o'clock.",
-    image: '/img/examples/charts.png',
+    image: '/img/examples/charts.webp',
     level: 'Intermediate',
     tags: ['Charts', 'Shared controls', 'Template set'],
     origin: {
@@ -233,7 +233,7 @@ export const examples: Example[] = [
     slug: 'shader-background',
     title: 'Shader background',
     summary: 'Animated GLSL light streaks with speed, tint and glow controls for the operator.',
-    image: '/img/examples/shader-background.png',
+    image: '/img/examples/shader-background.webp',
     level: 'Intermediate',
     tags: ['Shader', 'Background'],
     origin: afterwards(
@@ -245,7 +245,7 @@ export const examples: Example[] = [
     slug: 'lottie-pulse',
     title: 'Lottie pulse',
     summary: 'A small looping Lottie animation for checking your playout environment.',
-    image: '/img/examples/lottie-pulse.png',
+    image: '/img/examples/lottie-pulse.webp',
     level: 'Basic',
     tags: ['Lottie', 'Loop'],
     origin: afterwards(

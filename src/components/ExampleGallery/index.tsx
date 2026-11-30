@@ -12,7 +12,7 @@ function ExampleCard({example}: {example: Example}): ReactNode {
         <img className={styles.thumbImg} src={useBaseUrl(example.image)} alt={`${example.title}: a frame of the graphic`} loading="lazy" />
       </div>
       <div className={styles.body}>
-        <h3 className={styles.title}>{example.title}</h3>
+        <h2 className={styles.title}>{example.title}</h2>
         <p className={styles.summary}>{example.summary}</p>
         <ExampleTags slug={example.slug} />
       </div>

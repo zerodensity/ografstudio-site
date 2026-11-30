@@ -39,3 +39,16 @@
   background: rgb(214 40 40 / 10%);
   color: #b3261e;
 }
+
+/* The real wording and an unseen copy of its usual length share one cell, so the line keeps one height. */
+.sources {
+  display: grid;
+}
+
+.sources > span {
+  grid-area: 1 / 1;
+}
+
+.room {
+  visibility: hidden;
+}

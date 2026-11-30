@@ -47,7 +47,9 @@
   padding: 0.9rem 1rem 1rem;
 }
 
-.title {
+/* A card's title is the page's second heading level. The selector outweighs the page's own h2 rules, and
+   the line height and weight are the ones it had as an h3. */
+.card .title {
   margin: 0 0 0.35rem;
   font-size: 1.05rem;
 }

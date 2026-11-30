@@ -31,21 +31,45 @@ function LiveForecast() {
     );
   return (
     <>
-      <span className={styles.live}>
-        <span className={styles.dot} aria-hidden="true" />
-        Live
-      </span>
+      {LIVE}
       {text}
     </>
   );
 }
 
-const SOURCES = (
+const LIVE = (
+  <span className={styles.live}>
+    <span className={styles.dot} aria-hidden="true" />
+    Live
+  </span>
+);
+
+const CREDITS = (
   <>
-    <LiveForecast /> From <a href="https://open-meteo.com/">Open-Meteo</a>, under{' '}
+    {' '}
+    From <a href="https://open-meteo.com/">Open-Meteo</a>, under{' '}
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Map from{' '}
     <a href="https://www.naturalearthdata.com/">Natural Earth</a>.
   </>
+);
+
+/**
+ * The line that says where the weather comes from. Its wording grows once the forecast has arrived, which
+ * took it onto a second line and moved the player's controls down. An unseen copy of the usual wording sits
+ * under the real one, so the line has that height from the start.
+ */
+const SOURCES = (
+  <span className={styles.sources}>
+    <span className={styles.room} aria-hidden="true">
+      {LIVE}
+      Today's real forecast, fetched by your browser at 00:00, and again every 15 minutes.
+      {CREDITS}
+    </span>
+    <span>
+      <LiveForecast />
+      {CREDITS}
+    </span>
+  </span>
 );
 
 /**

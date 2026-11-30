@@ -310,6 +310,74 @@ function SignalIcon(): ReactNode {
   );
 }
 
+/** How many form fields and buttons the build counted for a graphic, or the room a page asks for. */
+function formRoom({slug, reserveFields = 0, reserveActions = 0, formFields}: Props): {fields: number; actions: number} {
+  const entry = graphics[slug];
+  return {
+    fields: reserveFields || (formFields ? formFields.length : entry.fields),
+    actions: reserveActions || entry.actions,
+  };
+}
+
+/**
+ * Invisible, and only here to hold the form's height. The form arrives with the package's manifest, after
+ * the page is up, and without its room everything below the player moved down when it appeared.
+ */
+function FormRoom({fields, actions, longLabels}: {fields: number; actions: number; longLabels: boolean}): ReactNode {
+  return (
+    <fieldset className={`${styles.data} ${styles.dataSizer}`} aria-hidden="true" disabled>
+      <legend>{DATA_LEGEND}</legend>
+      {actions > 0 && (
+        <div className={styles.actions}>
+          {Array.from({length: actions}, (_, index) => (
+            <button key={index} type="button" className="button button--secondary button--sm">
+              {/* The longest label where a page reserves the room; else a short one, since room that is too
+                  small moves the page once and room that is too large leaves a gap for good. */}
+              {longLabels ? 'Match clock: Restart' : 'Start'}
+            </button>
+          ))}
+        </div>
+      )}
+      {Array.from({length: fields}, (_, index) => (
+        <div key={index} className={styles.field}>
+          <label>Field</label>
+          <input type="text" />
+        </div>
+      ))}
+    </fieldset>
+  );
+}
+
+/** What the player is, and its downloads. */
+function Caption({slug}: {slug: Props['slug']}): ReactNode {
+  const entry = graphics[slug];
+  const downloadUrl = useBaseUrl(entry.download);
+  const sourceUrl = useBaseUrl(entry.source ?? '');
+  const sizeMb = (entry.bytes / 1024 / 1024).toFixed(1);
+  const sourceSize =
+    entry.sourceBytes < 1024 * 1024
+      ? `${Math.max(1, Math.round(entry.sourceBytes / 1024))} KB`
+      : `${(entry.sourceBytes / 1024 / 1024).toFixed(1)} MB`;
+  return (
+    <figcaption className={styles.caption}>
+      The exported OGraf package running in your browser with the OGraf web player.{' '}
+      <a href={downloadUrl} download>
+        Download .ograf.zip
+      </a>{' '}
+      ({sizeMb} MB)
+      {entry.source && (
+        <>
+          {' · '}
+          <a href={sourceUrl} download>
+            Download .ogs
+          </a>{' '}
+          ({sourceSize}), the editable project. It needs OGraf Studio 0.30 or later.
+        </>
+      )}
+    </figcaption>
+  );
+}
+
 function LivePlayer({
   slug,
   label,
@@ -328,9 +396,9 @@ function LivePlayer({
   const entry = graphics[slug];
   // A list written in a page is a new array on every render, so the mount follows its contents.
   const formFieldsKey = formFields ? formFields.join(',') || ' ' : '';
+  const room = formRoom({slug, reserveFields, reserveActions, formFields});
   const playerUrl = useBaseUrl('/player/ograf-player.js');
   const manifestUrl = useBaseUrl(entry.manifest);
-  const downloadUrl = useBaseUrl(entry.download);
   const posterUrl = useBaseUrl(poster);
   const frameRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -378,7 +446,6 @@ function LivePlayer({
     setShowSlug(slug);
     setShowOn(Boolean(show));
   }
-  const sourceUrl = useBaseUrl(entry.source ?? '');
   const backdrop = useBackdropStyle();
 
   // Esc and the browser's own controls can leave fullscreen too, so follow the browser.
@@ -801,11 +868,6 @@ function LivePlayer({
   /** A graphic that is still coming in can be taken out or played again: either cuts the way in short. */
   const comingIn = status === 'coming-in';
   const posterShown = poster && (status === 'waiting' || status === 'loading' || status === 'returning');
-  const sizeMb = (entry.bytes / 1024 / 1024).toFixed(1);
-  const sourceSize =
-    entry.sourceBytes < 1024 * 1024
-      ? `${Math.max(1, Math.round(entry.sourceBytes / 1024))} KB`
-      : `${(entry.sourceBytes / 1024 / 1024).toFixed(1)} MB`;
 
   const takeIn = () => {
     takeOver();
@@ -969,28 +1031,10 @@ function LivePlayer({
           {STATUS_TEXT[status]}
         </span>
       </div>
-      {showData && (fields.length > 0 || actions.length > 0 || reserveFields > 0) && (
+      {showData && (fields.length > 0 || actions.length > 0 || room.fields > 0 || room.actions > 0) && (
         <div className={styles.dataStack}>
-          {/* Invisible, and only here to hold the height of the longest form. */}
-          {reserveFields > 0 && (
-            <fieldset className={`${styles.data} ${styles.dataSizer}`} aria-hidden="true" disabled>
-              <legend>{DATA_LEGEND}</legend>
-              {reserveActions > 0 && (
-                <div className={styles.actions}>
-                  {Array.from({length: reserveActions}, (_, index) => (
-                    <button key={index} type="button" className="button button--secondary button--sm">
-                      Match clock: Restart
-                    </button>
-                  ))}
-                </div>
-              )}
-              {Array.from({length: reserveFields}, (_, index) => (
-                <div key={index} className={styles.field}>
-                  <label>Field</label>
-                  <input type="text" />
-                </div>
-              ))}
-            </fieldset>
+          {(room.fields > 0 || room.actions > 0) && (
+            <FormRoom fields={room.fields} actions={room.actions} longLabels={reserveActions > 0} />
           )}
           <fieldset className={styles.data} disabled={status === 'error' || status === 'loading' || status === 'returning'}>
             <legend>{DATA_LEGEND}</legend>
@@ -1024,22 +1068,7 @@ function LivePlayer({
           </fieldset>
         </div>
       )}
-      <figcaption className={styles.caption}>
-        The exported OGraf package running in your browser with the OGraf web player.{' '}
-        <a href={downloadUrl} download>
-          Download .ograf.zip
-        </a>{' '}
-        ({sizeMb} MB)
-        {entry.source && (
-          <>
-            {' · '}
-            <a href={sourceUrl} download>
-              Download .ogs
-            </a>{' '}
-            ({sourceSize}), the editable project. It needs OGraf Studio 0.30 or later.
-          </>
-        )}
-      </figcaption>
+      <Caption slug={slug} />
     </figure>
   );
 }
@@ -1047,19 +1076,47 @@ function LivePlayer({
 /** A live, interactive OGraf graphic from graphics/, played with the OGraf web player. */
 export default function OGrafExample(props: Props): ReactNode {
   const posterUrl = useBaseUrl(props.poster);
-  // The page as it is served has only this frame, until its scripts run. A poster is in it from there,
-  // and the browser asks for it as it reads the page, ahead of the styles and scripts.
+  const room = formRoom(props);
+  const entry = graphics[props.slug];
+  // The page as it is served, until its scripts run: the frame, with a poster where there is one (the browser
+  // asks for it as it reads the page, ahead of the styles and scripts), and the room of everything the live
+  // player adds under it, so the page below doesn't move down when the player takes over.
   const served = (
-    <div className={styles.frame}>
-      {props.poster && (
-        <img
-          className={styles.poster}
-          src={posterUrl}
-          alt={`${graphics[props.slug].name}: the first frame`}
-          fetchPriority="high"
-        />
+    <figure className={styles.example} aria-label={props.label ?? `${entry.name}, live OGraf graphic`}>
+      <div className={styles.frame}>
+        {props.poster && (
+          <img className={styles.poster} src={posterUrl} alt={`${entry.name}: the first frame`} fetchPriority="high" />
+        )}
+      </div>
+      {!props.reserveFields && props.sources && (
+        <p className={styles.sources}>
+          <SignalIcon />
+          <span>{props.sources}</span>
+        </p>
       )}
-    </div>
+      <div className={styles.controls}>
+        <div className={styles.buttons}>
+          <button type="button" className="button button--primary button--sm" disabled>
+            ▶ Take in
+          </button>
+          <button type="button" className="button button--secondary button--sm" disabled>
+            ■ Take out
+          </button>
+          <button type="button" className="button button--secondary button--sm" disabled>
+            ↻ Replay
+          </button>
+          <button type="button" className="button button--secondary button--sm" disabled>
+            <FullscreenIcon exit={false} /> Fullscreen
+          </button>
+        </div>
+      </div>
+      {props.showData !== false && (room.fields > 0 || room.actions > 0) && (
+        <div className={styles.dataStack}>
+          <FormRoom fields={room.fields} actions={room.actions} longLabels={Boolean(props.reserveActions)} />
+        </div>
+      )}
+      <Caption slug={props.slug} />
+    </figure>
   );
   return <BrowserOnly fallback={served}>{() => <LivePlayer {...props} />}</BrowserOnly>;
 }
