@@ -36,6 +36,17 @@
   object-fit: contain;
 }
 
+/* A poster of a graphic on a live feed shows old data, so nothing in it can be read: the frame's message
+   says the live data is on its way. The clip keeps the blur inside the frame. */
+.frame .poster[data-old-data] {
+  filter: blur(14px) brightness(0.6);
+  clip-path: inset(0);
+}
+
+.viewport[data-awaits-feed] {
+  visibility: hidden;
+}
+
 /*
  * Fullscreen: the stage keeps 16:9 and the backdrop fills whatever the screen leaves over. iPhones can't
  * put an element in fullscreen, so there the frame fills the window instead (`data-filling`), and the

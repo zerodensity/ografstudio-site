@@ -313,6 +313,12 @@ function SignalIcon(): ReactNode {
   );
 }
 
+/**
+ * What the frame says while a graphic on a feed loads and waits for its first live data. Its poster is a
+ * picture of old data, so it shows dimmed and out of focus behind this.
+ */
+const UPDATING_LIVE_DATA = 'Updating live data…';
+
 /** What a poster says to a reader who can't see it. */
 const posterAlt = (name: string) => `${name}: a picture of the graphic, shown until it has loaded`;
 
@@ -648,14 +654,14 @@ function LivePlayer({
         setActions(operatorActions(slug, mounted.manifest.customActions));
         setStepCount(Number(mounted.manifest.stepCount ?? 1));
         setStep(0);
-        if (feed === 'markets') {
-          const {startMarketFeed} = await import('./marketFeed');
-          // It ends with the mount, so a graphic parked off screen stops listening too.
-          if (!abort.signal.aborted) startMarketFeed(mounted, abort.signal);
-        } else if (feed === 'weather') {
-          const {startWeatherFeed} = await import('./weatherFeed');
-          // The graphic comes on with the forecast in it, not with the one it was built with for a moment.
-          if (!abort.signal.aborted) await startWeatherFeed(mounted, abort.signal);
+        if (feed) {
+          const startFeed =
+            feed === 'markets'
+              ? (await import('./marketFeed')).startMarketFeed
+              : (await import('./weatherFeed')).startWeatherFeed;
+          // The graphic comes on with live data in it, not with the data it was built with for a moment. The
+          // feed ends with the mount, so a graphic parked off screen stops listening too.
+          if (!abort.signal.aborted) await startFeed(mounted, abort.signal);
           if (disposed) return;
         }
         // One that waits for the visitor waits again when it comes back from off screen.
@@ -881,6 +887,11 @@ function LivePlayer({
   /** A graphic that is still coming in can be taken out or played again: either cuts the way in short. */
   const comingIn = status === 'coming-in';
   const posterShown = hasPoster && (status === 'waiting' || status === 'loading' || status === 'returning');
+  /**
+   * A graphic on a feed comes on once its first live data is in it. Until then, and again each time it comes
+   * back from off screen and fetches its data anew, the frame says so over the poster.
+   */
+  const awaitsFeed = Boolean(feed) && (status === 'waiting' || status === 'loading' || status === 'returning');
 
   const takeIn = () => {
     takeOver();
@@ -965,12 +976,26 @@ function LivePlayer({
         <BackdropCamera />
         {/* Pressing on the picture, such as on a button a graphic has inside it, takes over from the show. */}
         {posterShown && (
-          <img ref={posterRef} className={styles.poster} src={posterUrl} alt={posterAlt(entry.name)} fetchPriority="high" {...TIMED_PICTURE} />
+          <img
+            ref={posterRef}
+            className={styles.poster}
+            data-old-data={feed ? '' : undefined}
+            src={posterUrl}
+            alt={posterAlt(entry.name)}
+            fetchPriority="high"
+            {...TIMED_PICTURE}
+          />
         )}
-        <div ref={viewportRef} className={styles.viewport} onPointerDown={showOn ? takeOver : undefined} />
-        {status === 'loading' && (
+        {/* A graphic waiting for its feed is loaded and off air. What it shows then would cover the poster. */}
+        <div
+          ref={viewportRef}
+          className={styles.viewport}
+          data-awaits-feed={awaitsFeed ? '' : undefined}
+          onPointerDown={showOn ? takeOver : undefined}
+        />
+        {(status === 'loading' || awaitsFeed) && (
           <div className={styles.overlay}>
-            <p>Loading graphic…</p>
+            <p>{feed ? UPDATING_LIVE_DATA : 'Loading graphic…'}</p>
           </div>
         )}
         {status === 'error' && (
@@ -1101,7 +1126,19 @@ export default function OGrafExample(props: Props): ReactNode {
     <figure className={styles.example} aria-label={props.label ?? `${entry.name}, live OGraf graphic`}>
       <div className={styles.frame}>
         {poster && (
-          <img className={styles.poster} src={posterUrl} alt={posterAlt(entry.name)} fetchPriority="high" {...TIMED_PICTURE} />
+          <img
+            className={styles.poster}
+            data-old-data={props.feed ? '' : undefined}
+            src={posterUrl}
+            alt={posterAlt(entry.name)}
+            fetchPriority="high"
+            {...TIMED_PICTURE}
+          />
+        )}
+        {props.feed && (
+          <div className={styles.overlay}>
+            <p>{UPDATING_LIVE_DATA}</p>
+          </div>
         )}
       </div>
       {!props.reserveFields && props.sources && (
