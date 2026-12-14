@@ -382,7 +382,9 @@ export async function liveMarkets({ apply, scene, addField, bind, rule, option }
       entryFade: 90,
       exitFade: 90,
       fadeSoftness: 0.6,
-      updatePolicy: 'next-appearance',
+      // The rates come once, before the graphic is taken in. With 'next-appearance' each item kept the
+      // saved rate until it next scrolled in, up to half a minute on air.
+      updatePolicy: 'immediate',
       items: look.crawl,
     }),
   ];
