@@ -26,6 +26,8 @@ const EVERY_SLIDE = [
   {
     id: 'playout',
     number: '01',
+    // The rundown marks it with a red "New!" while the release is news.
+    isNew: true,
     name: 'Playout in 0.50',
     short: 'Playout',
     line: 'New in Studio 0.50: one Output link plays in OBS, vMix and CasparCG, a dock puts the controls in the mixer, and a Stream Deck plugin takes templates from its keys.',
@@ -680,7 +682,16 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
               </svg>
             </button>
           </div>
-          <ol className={styles.rundown} aria-label="Features in the reel">
+          <ol
+            className={styles.rundown}
+            aria-label="Features in the reel"
+            // Narrow layouts lay the slides out as one row of buttons, or as even rows of up to four.
+            style={
+              {
+                '--reel-cues': slides.length,
+                '--reel-cues-short': Math.ceil(slides.length / Math.ceil(slides.length / 4)),
+              } as React.CSSProperties
+            }>
             {slides.map((slide, index) => {
               const isActive = index === active;
               return (
@@ -695,6 +706,7 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
                     <span className={styles.cueName}>
                       <span className={styles.cueLong}>{slide.name}</span>
                       <span className={styles.cueShort}>{slide.short}</span>
+                      {slide.isNew && <span className={styles.cueNew}>New!</span>}
                     </span>
                     <span className={styles.cueLine}>{slide.line}</span>
                     {isActive && onAir && (

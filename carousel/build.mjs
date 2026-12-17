@@ -1389,7 +1389,7 @@ function slidePlayout(s, assets) {
   [
     ['OGraf Studio', 92, 720, C.ink],
     ['0.50', 806, 280, C.green],
-    ['is out.', 1085, 360, C.ink],
+    ['is out!', 1085, 360, C.ink],
   ].forEach(([words, x, width, color], index) => {
     const name = `Headline ${index + 1}`;
     s.text(name, [x, 138, width, 126], words, { font: FONT.display, size: 112, weight: 800, lh: 1.08, ls: -2.5, color });
@@ -1475,11 +1475,14 @@ function slidePlayout(s, assets) {
   });
 
   // A Stream Deck with the plugin's own keys; assets/stream-deck-*.webp, see carousel/README.md.
-  s.rect('Deck panel', [1116, 360, 708, 600], '#050914f2', 24);
+  // Blue, not the dark glass of the other panels: the deck's body is as dark as that glass and lost its edges on it.
+  const deckPanel = '#1f4fb0e6';
+  const onDeckPanel = '#c9d6f5';
+  s.rect('Deck panel', [1116, 360, 708, 600], deckPanel, 24);
   s.both('Deck panel', 8, 24, 'fade');
   image('Elgato mark', [1150, 388, 80, 80], assets.elgato);
   s.text('Deck name', [1250, 384, 420, 60], 'Stream Deck', { font: FONT.display, size: 46, weight: 800, ls: -0.5 });
-  s.text('Deck tag', [1252, 442, 520, 34], 'PLUGIN FOR OGRAF STUDIO', { font: FONT.mono, size: 21, ls: 2, color: C.dim });
+  s.text('Deck tag', [1252, 442, 520, 34], 'PLUGIN FOR OGRAF STUDIO', { font: FONT.mono, size: 21, ls: 2, color: onDeckPanel });
   const deck = [1148, 498, 644, 400];
   image('Deck body', deck, assets.deckBody);
   image('Deck keys', deck, assets.deckKeys);
@@ -1487,7 +1490,7 @@ function slidePlayout(s, assets) {
     font: FONT.mono,
     size: 19,
     ls: 1.5,
-    color: C.dim,
+    color: onDeckPanel,
     align: 'center',
   });
   for (const name of ['Elgato mark', 'Deck name', 'Deck tag', 'Deck body', 'Deck note']) s.both(name, 6, 20, 'fade');
