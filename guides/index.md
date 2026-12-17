@@ -31,6 +31,8 @@ Each guide takes one task from start to finish. They follow the same version as 
 
 - [Export and test an OGraf package](/guides/export): produce a checked `.ograf.zip` and test it in
   your player.
+- [Put Studio's graphic on air in OBS, vMix and CasparCG](/guides/obs-vmix-casparcg): the Output
+  link as a Browser source, a Web Browser input and a CasparCG layer, step by step with pictures.
 - [Share projects from GitHub](/guides/share-from-github): open `.ogs` projects straight from a URL.
 
 ## Going further

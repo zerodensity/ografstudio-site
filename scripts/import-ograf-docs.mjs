@@ -66,6 +66,8 @@ const SITE_CREDITS = `
 // standalone page, and the steps name the list so readers still find it.
 const SITE_WORDING = [
   [/\bchoose \*\*Standalone HTML\*\* to export\b/g, 'set **Export format** to the standalone page to export'],
+  [/\bchoose \*\*Standalone HTML\*\* or \*\*Both files\*\*/g, 'choose the standalone page or **Both files**'],
+  [/\bOGraf ZIP and HTML exports\b/g, 'OGraf ZIP and standalone page exports'],
   [/\*\*Standalone HTML\*\* plays\b/g, 'The standalone page plays'],
   [/\bStandalone HTML displays\b/g, 'The standalone page displays'],
   [/\bStandalone HTML starts\b/g, 'The standalone preview page starts'],
@@ -92,6 +94,11 @@ const SITE_WORDING = [
   [/\beditor HTML\b/g, 'the editor page'],
   [/\bhtml-to-image's\b/g, "the capture library's"],
   [/\bthe same HTML in a browser\b/g, 'the same page in a browser'],
+  [/\bBoth ZIP and standalone HTML carry\b/g, 'Both the ZIP and the standalone page carry'],
+  [/\bload the updated HTML\b/g, 'load the updated page'],
+  [/\bexisting HTML or ZIP files\b/g, 'existing standalone pages or ZIP files'],
+  [/\bZIP and HTML export\b/g, 'ZIP and standalone page export'],
+  [/\bexported HTML pages\b/g, 'exported pages'],
 ];
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif']);
 

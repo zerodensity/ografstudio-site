@@ -12,7 +12,6 @@ export const CUTS = [
   {at: 'Click the gear on the selected plugin', name: 'Manage plugins'},
 
   {at: 'The **Templates** pane switches', name: 'Templates pane'},
-  {at: '**Scene Outliner** is a separate', name: 'Scene Outliner'},
   {at: 'Expand **Shared controls and asset slots**', name: 'Shared controls and asset slots'},
   {at: 'For a set without Transition Logic, choose **Template set**', name: 'Export a whole set'},
 
@@ -28,11 +27,21 @@ export const CUTS = [
 
   {at: 'Studio sends a ticked template again', name: 'Keeping presets up to date'},
   {at: "Studio's server serves what", name: 'What Studio serves'},
-  {at: 'Create an ElectroNode and add reusable', name: 'Input slots'},
+  {at: 'Create an ElectroNode and load the page', name: 'Pin names and labels'},
   {at: 'Use **Data → Nodos inputs** to select which operator fields', name: 'Fields and pin types'},
   {at: 'While Studio is connected to Nodos', name: 'Nodos types'},
   {at: 'An exposed data field or live-media tag cannot', name: 'Requirements and limits'},
   {at: 'Select **NLE Export (for DaVinci Resolve etc.)**', name: 'DaVinci Resolve and other editing apps'},
+
+  {at: 'For an OBS Browser Source, leave', name: 'An OBS Browser Source'},
+  {at: 'For an OBS custom browser dock, choose', name: 'An OBS dock'},
+  {at: 'In the standalone terminal, use the **arrow keys**', name: 'Links in the terminal'},
+  {at: 'If a browser asks to pair', name: 'Pairing a browser'},
+  {at: 'The dock shows two small monitors', name: 'The Dock'},
+  {at: '1. Select a template or press **Take In** in Preview', name: 'Rehearse, then take to Program'},
+  {at: 'When at least 660 pixels remain', name: 'Layout and views'},
+  {at: 'The list follows the open document', name: 'When the document changes'},
+  {at: 'For a published set with several templates', name: 'Templates in the Dock'},
 
   {at: 'Use **Animation** in the chart', name: 'Chart animation'},
   {at: 'For plugin motion on individual bars', name: 'Bars and slices animation'},
@@ -42,7 +51,7 @@ export const CUTS = [
   {at: '**Backdrop blur** creates', name: 'Backdrop blur'},
   {at: 'Bypass retains settings', name: 'Bypass and animation'},
 
-  {at: 'For local testing, choose an **Input**', name: 'Test with a webcam'},
+  {at: 'For local testing, choose a live source', name: 'Test with a webcam'},
   {at: 'For a live video bed', name: 'A webcam as the background'},
   {at: '**Camera Settings** is beside', name: 'Camera settings'},
   {at: 'Media Cues are real-time-only', name: 'Real-time only'},
@@ -126,7 +135,7 @@ export const REWORDS = [
     'SVGs with companion files use the\n[bundle workflow](/docs/user-guide/layers/svg-photoshop-figma).',
   ],
   // Names the newest release, so it changes every release; the site lists releases itself.
-  [/For recent changes, see the \[[\w.-]+ release notes\]\(releases\/[\w.-]+\.md\)\.\n/, ''],
+  [/See \[what's new in [\w.-]+\]\(releases\/[\w.-]+\.md\)\.\n/, ''],
 ];
 
 /** Anchors that aren't headings in the source. */
@@ -138,6 +147,12 @@ export const GROUPS = [
     label: 'Get started',
     description: 'Create, open and save templates, and know which file is which.',
     pages: [
+      {
+        slug: 'download-and-start',
+        title: 'Download and start Studio',
+        label: 'Download and start',
+        chunks: ['Download and start Studio', 'Verify the download', 'Start the server'],
+      },
       {
         slug: 'create-a-template',
         title: 'Create a template',
@@ -156,6 +171,12 @@ export const GROUPS = [
     pages: [
       {slug: 'workspaces', title: 'Workspaces', chunks: ['Workspaces']},
       {slug: 'properties', title: 'The Properties pane', chunks: ['Editing and animation']},
+      {
+        slug: 'layer-groups',
+        title: 'Organize layers into groups',
+        label: 'Layer groups',
+        chunks: ['Organize layers into groups'],
+      },
       {slug: 'scene-outliner', title: 'Scene Outliner', chunks: ['Scene Outliner']},
       {
         slug: 'canvas-and-durations',
@@ -203,12 +224,14 @@ export const GROUPS = [
         title: 'SVG, Photoshop and Figma',
         chunks: ['SVG and Photoshop exports', 'Editable imports'],
       },
+      {slug: 'parametric-shapes', title: 'Parametric shapes', chunks: ['Parametric shapes']},
       {slug: 'vector-paths', title: 'Vector paths', chunks: ['Editing vector paths']},
       {
         slug: 'text',
         title: 'Text styles and fonts',
         chunks: ['Mixed text styles and languages', 'Text clipping margins', 'Font library'],
       },
+      {slug: 'text-sizing', title: 'Text sizing', chunks: ['Text sizing']},
       {slug: 'lottie', title: 'Lottie animations', chunks: ['Lottie animations']},
       {
         slug: 'charts',
@@ -473,7 +496,7 @@ export const GROUPS = [
           'Nodos presets',
           'Keeping presets up to date',
           'What Studio serves',
-          'Input slots',
+          'Pin names and labels',
           'Fields and pin types',
           'Nodos types',
           'Requirements and limits',
@@ -490,6 +513,42 @@ export const GROUPS = [
         ],
       },
       {slug: 'compatibility', title: 'Compatibility notes', chunks: ['Compatibility notes']},
+    ],
+  },
+  {
+    dir: 'live-playout',
+    label: 'Live playout',
+    description: 'Put the Live session on air in OBS, vMix and other mixers, and control it from a dock or a Stream Deck.',
+    pages: [
+      {
+        slug: 'obs',
+        title: 'Show the Live session in OBS',
+        label: 'In OBS',
+        chunks: ['Show the Live session in OBS', 'An OBS Browser Source', 'An OBS dock'],
+      },
+      {
+        slug: 'network-and-pairing',
+        title: 'Choose who can reach playout',
+        label: 'Network and pairing',
+        chunks: ['Choose who can reach playout', 'Links in the terminal', 'Pairing a browser'],
+      },
+      {
+        slug: 'dock',
+        title: 'The Dock',
+        chunks: [
+          'The Dock',
+          'Rehearse, then take to Program',
+          'Layout and views',
+          'When the document changes',
+          'Templates in the Dock',
+        ],
+      },
+      {
+        slug: 'stream-deck',
+        title: 'Control Shared Live from Stream Deck',
+        label: 'Stream Deck',
+        chunks: ['Control Shared Live from Stream Deck'],
+      },
     ],
   },
   {

@@ -14,7 +14,7 @@ import {RANKINGS} from '@site/src/components/OGrafExample/rankings';
 import {WEATHER, WEATHER_STRAP} from '@site/src/components/OGrafExample/weather';
 import {examples} from '@site/src/data/examples';
 import graphics from '@site/src/data/graphics.json';
-import {LINUX_ARM64, LINUX_X64, WINDOWS_X64} from '@site/src/data/downloads';
+import {LINUX_ARM64, LINUX_X64, MACOS_ARM64, MACOS_X64, WINDOWS_X64} from '@site/src/data/downloads';
 import info from '@site/src/data/importInfo.json';
 import styles from './index.module.css';
 
@@ -103,13 +103,21 @@ function Downloads({children}: {children: ReactNode}): ReactNode {
             ·{' '}
           </>
         )}
-        Also for{' '}
-        <Link href={LINUX_X64.url} title={LINUX_X64.file}>
-          Linux x64
+        Also for macOS{' '}
+        <Link href={MACOS_ARM64.url} title={MACOS_ARM64.file}>
+          Apple silicon
         </Link>{' '}
-        and{' '}
+        or{' '}
+        <Link href={MACOS_X64.url} title={MACOS_X64.file}>
+          Intel
+        </Link>
+        , and Linux{' '}
+        <Link href={LINUX_X64.url} title={LINUX_X64.file}>
+          x64
+        </Link>{' '}
+        or{' '}
         <Link href={LINUX_ARM64.url} title={LINUX_ARM64.file}>
-          Linux ARM64
+          ARM64
         </Link>
       </p>
     </div>
@@ -176,7 +184,7 @@ function Proof(): ReactNode {
         </p>
         <p>
           <strong>One file</strong>
-          Windows and Linux, nothing to install
+          Windows, macOS and Linux, nothing to install
         </p>
       </div>
     </section>

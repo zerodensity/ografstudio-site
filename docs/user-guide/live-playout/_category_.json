@@ -1,0 +1,10 @@
+{
+  "label": "Live playout",
+  "position": 12,
+  "link": {
+    "type": "generated-index",
+    "title": "Live playout",
+    "description": "Put the Live session on air in OBS, vMix and other mixers, and control it from a dock or a Stream Deck.",
+    "slug": "/user-guide/live-playout"
+  }
+}

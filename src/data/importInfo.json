@@ -1,9 +1,9 @@
 {
   "repository": "https://github.com/zerodensity/ograf-studio",
   "ref": "stable",
-  "version": "0.40.1",
-  "commit": "58d83ef23ecfc948298a0b8f8fd8ef59f949f14f",
-  "committedAt": "2026-11-25T20:10:07+03:00",
-  "latestRelease": "0.40.1",
+  "version": "0.50.0",
+  "commit": "218385a1d9d8c59ca439fb5941b490b224991cc3",
+  "committedAt": "2026-12-17T20:17:00+03:00",
+  "latestRelease": "0.50.0",
   "latestPrerelease": null
 }
