@@ -17,21 +17,23 @@ Until Studio 0.50 is announced the site holds two reels:
 
 - `feature-reel.ogs` and `graphics/feature-reel.ograf.zip` are the reel the homepage plays: eight slides,
   without the Playout slide.
-- `feature-reel-0-50.ogs` and `graphics/feature-reel-0-50.ograf.zip` are the next reel, with the Playout
-  slide as number 08. Only the unlisted page `/preview-0-50/` plays it. That page is the homepage with
+- `feature-reel-0-50.ogs` and `graphics/feature-reel-0-50.ograf.zip` are the next reel, which opens on the
+  Playout slide: it is number 01 and the other slides follow. It has its own poster,
+  `static/img/feature-reel-0-50-poster*.webp`. Only the unlisted page `/preview-0-50/` plays it. That page is the homepage with
   the other reel (`src/pages/preview-0-50.tsx`); nothing links to it, it asks not to be listed and the
   sitemap leaves it out.
 
-The rest of this file, `build.mjs` and `export.mjs` describe the next reel and write to the
-`feature-reel` names. To change the next reel before the release, save and export it under the
-`feature-reel-0-50` names.
+The rest of this file, `build.mjs` and `export.mjs` describe the next reel. They write to the
+`feature-reel` names unless `REEL` says otherwise, so until the release run them with
+`REEL=feature-reel-0-50`.
 
 On release day:
 
-1. Move `feature-reel-0-50.ogs` over `feature-reel.ogs` and
-   `graphics/feature-reel-0-50.ograf.zip` over `graphics/feature-reel.ograf.zip`.
-2. In `src/components/HeroReel/index.tsx` drop `EDITIONS` and the `edition` prop, so the component plays
-   `EVERY_SLIDE` from `feature-reel`. Drop the `reel` prop in `src/pages/index.tsx`.
+1. Move `feature-reel-0-50.ogs` over `feature-reel.ogs`,
+   `graphics/feature-reel-0-50.ograf.zip` over `graphics/feature-reel.ograf.zip` and the three
+   `static/img/feature-reel-0-50-poster*.webp` files over `static/img/feature-reel-poster*.webp`.
+2. In `src/components/HeroReel/index.tsx` drop `EDITIONS` and the `edition` props, so the component plays
+   `EVERY_SLIDE` from `feature-reel` behind the `feature-reel` poster. Drop the `reel` prop in `src/pages/index.tsx`.
 3. Delete `src/pages/preview-0-50.tsx`, its entry in the sitemap's `ignorePatterns` in
    `docusaurus.config.ts` and the `feature-reel-0-50` name in `scripts/extract-graphics.mjs`.
 4. Delete this section.
@@ -44,6 +46,11 @@ On release day:
 - `node carousel/build.mjs --add <slide>` adds one slide to the set that is open in Studio and leaves the
   others as they are. It works for the slides listed in `ADDABLE`; the Playout slide was added this way.
   Open `feature-reel.ogs` in Studio first (**File > Open from URL** takes a set), then run `export.mjs`.
+- `node carousel/build.mjs --reorder` puts the open set's slides in the order of `SLIDES`, in the set and
+  in the reel lane, and renumbers them. To move a slide, change `SLIDES` and the numbers in the slides'
+  code, run it, then `export.mjs`, and give `EVERY_SLIDE` in `src/components/HeroReel/index.tsx` the same
+  order. The poster is the first slide just after it has come in, 1600 pixels wide with 960 and 640 pixel
+  copies, so a new first slide needs a new poster.
 - `export.mjs` re-exports the set already open in Studio. `capture.mjs` saves a PNG of each template.
 - `charts-seed.ogs` is an empty template with the Chart.js renderer pinned. `build.mjs` starts from
   it; see "The chart renderer" below.

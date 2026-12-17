@@ -1,9 +1,9 @@
 // Re-exports the set already open in Studio, without authoring it again.
-import { call } from './mcp.mjs';
+import { call, REEL } from './mcp.mjs';
 
 const ready = await call('ograf_get_template_set');
 const exported = await call('ograf_export_coordinated_package', {
-  path: 'graphics/feature-reel.ograf.zip',
+  path: `graphics/${REEL}.ograf.zip`,
   expectedRevision: ready.revision,
   operationId: `feature-reel-${Date.now()}`,
   confirm: true,

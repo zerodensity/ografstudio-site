@@ -2,6 +2,12 @@
 const endpoint = process.env.OGRAF_MCP_URL ?? 'http://127.0.0.1:4398/mcp';
 let nextId = 1;
 
+/**
+ * The file name the set and its package are written under. `REEL=feature-reel-0-50` writes the next reel
+ * while the site keeps two: see README.md.
+ */
+export const REEL = process.env.REEL ?? 'feature-reel';
+
 export async function call(name, args = {}) {
   // "No operation was admitted" means nothing ran, so a busy editor is always safe to retry.
   for (let attempt = 0; ; attempt++) {

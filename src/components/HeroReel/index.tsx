@@ -24,8 +24,16 @@ const TICKER_STATE = 'ticker-on';
 /** Every slide in the reel's source, with the number the slide itself shows. */
 const EVERY_SLIDE = [
   {
-    id: 'studio',
+    id: 'playout',
     number: '01',
+    name: 'Playout in 0.50',
+    short: 'Playout',
+    line: 'New in Studio 0.50: one Output link plays in OBS, vMix and CasparCG, a dock puts the controls in the mixer, and a Stream Deck plugin takes templates from its keys.',
+    dwell: 12000,
+  },
+  {
+    id: 'studio',
+    number: '02',
     name: 'The editor',
     short: 'Editor',
     line: 'A tour of Studio itself: the canvas, the timeline, the Transitions pane and data and rules.',
@@ -33,7 +41,7 @@ const EVERY_SLIDE = [
   },
   {
     id: 'transitions',
-    number: '02',
+    number: '03',
     name: 'Transition Logic',
     short: 'Logic',
     line: 'Lanes, takes and morphs. The surface gliding between these slides is one shared element.',
@@ -41,7 +49,7 @@ const EVERY_SLIDE = [
   },
   {
     id: 'shaders',
-    number: '03',
+    number: '04',
     name: 'Shaders',
     short: 'Shaders',
     line: 'Live GLSL on text, outlines, shapes and images, with its controls exposed as operator fields.',
@@ -49,7 +57,7 @@ const EVERY_SLIDE = [
   },
   {
     id: 'touch',
-    number: '04',
+    number: '05',
     name: 'Touch controls',
     short: 'Touch',
     line: 'Hover and tap the tabs in the graphic. Those rules ship inside the exported package.',
@@ -57,7 +65,7 @@ const EVERY_SLIDE = [
   },
   {
     id: 'media',
-    number: '05',
+    number: '06',
     name: 'Media',
     short: 'Media',
     line: 'Video, images, masks, SVG and Lottie on the canvas. Turn the sound on to hear the clip and its effects.',
@@ -65,7 +73,7 @@ const EVERY_SLIDE = [
   },
   {
     id: 'charts',
-    number: '06',
+    number: '07',
     name: 'Charts',
     short: 'Charts',
     line: 'Bars, doughnuts and area charts bound to data. They morph when values change, and a shader can paint the marks.',
@@ -73,19 +81,11 @@ const EVERY_SLIDE = [
   },
   {
     id: 'ai',
-    number: '07',
+    number: '08',
     name: 'AI and MCP',
     short: 'AI',
     line: 'An assistant inside Studio, an MCP server for your own agents and a skill that teaches them Studio. This reel was built with it.',
     dwell: 11000,
-  },
-  {
-    id: 'playout',
-    number: '08',
-    name: 'Playout in 0.50',
-    short: 'Playout',
-    line: 'New in Studio 0.50: one Output link plays in OBS, vMix and CasparCG, a dock puts the controls in the mixer, and a Stream Deck plugin takes templates from its keys.',
-    dwell: 12000,
   },
   {
     id: 'community',
@@ -227,10 +227,20 @@ function useTimecode(ref: React.RefObject<HTMLElement | null>, running: boolean)
  * largest paint, so the browser fetches it first and in the size the screen needs. The 640 and 960 files are
  * scaled copies of the full one: remake them when it changes.
  */
-function Poster({hidden = false, ref}: {hidden?: boolean; ref?: React.Ref<HTMLImageElement>}): ReactNode {
-  const full = useBaseUrl('/img/feature-reel-poster.webp');
-  const medium = useBaseUrl('/img/feature-reel-poster-960.webp');
-  const small = useBaseUrl('/img/feature-reel-poster-640.webp');
+function Poster({
+  edition: editionName,
+  hidden = false,
+  ref,
+}: {
+  edition: ReelEdition;
+  hidden?: boolean;
+  ref?: React.Ref<HTMLImageElement>;
+}): ReactNode {
+  // Each reel opens on its own first slide, so each has its own poster, named after its package.
+  const {slug} = EDITIONS[editionName];
+  const full = useBaseUrl(`/img/${slug}-poster.webp`);
+  const medium = useBaseUrl(`/img/${slug}-poster-960.webp`);
+  const small = useBaseUrl(`/img/${slug}-poster-640.webp`);
   return (
     <img
       ref={ref}
@@ -789,7 +799,7 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
           onPointerLeave={(event) => event.pointerType === 'mouse' && setHold('pointer', false)}
           onPointerMove={onStagePointerMove}
           onPointerDown={onStagePointerDown}>
-          <Poster ref={posterRef} hidden={revealed} />
+          <Poster edition={editionName} ref={posterRef} hidden={revealed} />
           <BackdropCamera />
           <div ref={viewportRef} className={`${styles.viewport} ${revealed ? '' : styles.viewportWaiting}`} />
           {onAir && active === mediaSlide && !sound && (
@@ -935,14 +945,14 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
  * What the page shows before the reel can run: the poster where the picture will be, laid out as the reel
  * lays it out, so the reel doesn't pop into an empty space as the page loads.
  */
-function ReelPlaceholder(): ReactNode {
+function ReelPlaceholder({edition}: {edition: ReelEdition}): ReactNode {
   return (
     <div className={styles.reel}>
       <div className={styles.deck}>
         <div className={styles.console} />
         <div className={styles.stageShell}>
           <div className={styles.stage}>
-            <Poster />
+            <Poster edition={edition} />
           </div>
         </div>
       </div>
@@ -951,5 +961,5 @@ function ReelPlaceholder(): ReactNode {
 }
 
 export default function HeroReel({edition = 'live'}: {edition?: ReelEdition}): ReactNode {
-  return <BrowserOnly fallback={<ReelPlaceholder />}>{() => <Reel edition={edition} />}</BrowserOnly>;
+  return <BrowserOnly fallback={<ReelPlaceholder edition={edition} />}>{() => <Reel edition={edition} />}</BrowserOnly>;
 }

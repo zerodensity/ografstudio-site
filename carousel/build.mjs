@@ -5,7 +5,7 @@
  * Needs a running Studio and MCP server; see carousel/README.md.
  */
 import { readFile } from 'node:fs/promises';
-import { call } from './mcp.mjs';
+import { call, REEL } from './mcp.mjs';
 
 const C = {
   ink: '#f5f7ff',
@@ -333,7 +333,7 @@ const POSES = {
 
 async function slideTransitions(s, fallbackAsset) {
   copyColumn(s, {
-    number: '02',
+    number: '03',
     label: 'TRANSITION LOGIC',
     accent: C.cyan,
     lines: ['Graphics', 'that know', "what's on air."],
@@ -503,7 +503,7 @@ async function slideShaders(s) {
 
   s.rect('Eyebrow mark', [96, 641, 20, 20], C.violet, 4);
   s.both('Eyebrow mark', 16, 16);
-  s.text('Eyebrow', [132, 634, 680, 40], '03  LIVE GLSL', { font: FONT.mono, size: 28, color: C.violet, ls: 2 });
+  s.text('Eyebrow', [132, 634, 680, 40], '04  LIVE GLSL', { font: FONT.mono, size: 28, color: C.violet, ls: 2 });
   s.both('Eyebrow', 14, 18);
   s.text('Headline 1', [92, 682, 800, 92], 'Real GLSL, live on air.', { font: FONT.display, size: 74, weight: 800, lh: 1.1, ls: -1.5 });
   s.both('Headline 1', 10, 24);
@@ -555,7 +555,7 @@ async function slideShaders(s) {
 
 function slideTouch(s) {
   copyColumn(s, {
-    number: '04',
+    number: '05',
     label: 'TOUCH CONTROLS',
     accent: C.amber,
     lines: ['Tap it.', 'It answers.'],
@@ -738,7 +738,7 @@ function touchRules(s, ids, { tabs, tabW, tabX }) {
 
 function slideMedia(s, assets, lottie) {
   copyColumn(s, {
-    number: '05',
+    number: '06',
     label: 'MEDIA',
     accent: C.green,
     lines: ['Every kind', 'of picture.'],
@@ -940,7 +940,7 @@ async function slideCharts(s, provider) {
   // Heading, set wider and shorter than the other slides because the charts want the room.
   s.rect('Eyebrow mark', [96, 99, 20, 20], C.orange, 4);
   s.both('Eyebrow mark', 30, 16);
-  s.text('Eyebrow', [132, 92, 680, 40], '06  CHARTS', { font: FONT.mono, size: 28, color: C.orange, ls: 2 });
+  s.text('Eyebrow', [132, 92, 680, 40], '07  CHARTS', { font: FONT.mono, size: 28, color: C.orange, ls: 2 });
   s.both('Eyebrow', 28, 18);
   s.text('Headline 1', [92, 132, 1110, 108], 'Numbers that perform.', { font: FONT.display, size: 92, weight: 800, lh: 1.1, ls: -2 });
   s.both('Headline 1', 20, 28);
@@ -1041,7 +1041,7 @@ function chartRules(s, ids) {
 
 function slideAI(s) {
   copyColumn(s, {
-    number: '07',
+    number: '08',
     label: 'AI, IN STUDIO AND OVER MCP',
     accent: C.blue,
     lines: ['Ask it.', 'Or wire it in.'],
@@ -1147,7 +1147,7 @@ const TOUR = [
 async function slideStudio(s, shots, assets) {
   s.rect('Eyebrow mark', [96, 99, 20, 20], C.blue, 4);
   s.both('Eyebrow mark', 30, 16);
-  s.text('Eyebrow', [132, 92, 360, 40], '01  THE EDITOR', { font: FONT.mono, size: 28, color: C.cyan, ls: 2 });
+  s.text('Eyebrow', [132, 92, 360, 40], '02  THE EDITOR', { font: FONT.mono, size: 28, color: C.cyan, ls: 2 });
   s.both('Eyebrow', 28, 18);
   s.raw({
     type: 'add_layer',
@@ -1383,7 +1383,7 @@ function slidePlayout(s, assets) {
 
   s.rect('Eyebrow mark', [96, 107, 20, 20], C.green, 4);
   s.both('Eyebrow mark', 30, 16);
-  s.text('Eyebrow', [132, 100, 700, 40], '08  NEW RELEASE', { font: FONT.mono, size: 28, color: C.green, ls: 2 });
+  s.text('Eyebrow', [132, 100, 700, 40], '01  NEW RELEASE', { font: FONT.mono, size: 28, color: C.green, ls: 2 });
   s.both('Eyebrow', 28, 18);
   // One line in two colours: three layers, placed by the words' widths in Plus Jakarta Sans 800 at 112 px.
   [
@@ -1642,7 +1642,9 @@ async function fillFeed() {
   );
 }
 
+// In the order the reel plays them, which is also each slide's number.
 const SLIDES = [
+  { id: 'playout', name: 'Playout' },
   { id: 'studio', name: 'Studio' },
   { id: 'transitions', name: 'Transition Logic' },
   { id: 'shaders', name: 'Shaders' },
@@ -1650,7 +1652,6 @@ const SLIDES = [
   { id: 'media', name: 'Media' },
   { id: 'charts', name: 'Charts' },
   { id: 'ai', name: 'AI' },
-  { id: 'playout', name: 'Playout' },
   { id: 'community', name: 'Community' },
 ];
 // Charts come first because only the template opened from charts-seed.ogs has their renderer pinned.
@@ -1790,7 +1791,23 @@ async function addSlide(id) {
   console.log('Transition Logic set');
 
   // The slides after it move up a number.
-  for (const entry of later) {
+  await renumber(later, stateOf);
+  await setOperation({ type: 'activate_template', templateId: slide.templateId });
+
+  const latest = await call('ograf_get_template_set');
+  await call('ograf_save_template_set', {
+    expectedRevision: latest.revision,
+    path: `carousel/${REEL}.ogs`,
+    confirm: true,
+    overwrite: true,
+    archiveMode: 'compact',
+  });
+  console.log(`Saved carousel/${REEL}.ogs; run carousel/export.mjs for the package`);
+}
+
+/** Writes each of these slides' place in SLIDES into its eyebrow, where it differs. */
+async function renumber(entries, stateOf) {
+  for (const entry of entries) {
     await setOperation({ type: 'activate_template', templateId: stateOf(entry).templateId });
     const { project } = await call('ograf_get_project');
     const eyebrow = project.compositions[0].layers.find((layer) => layer.name === 'Eyebrow');
@@ -1802,17 +1819,48 @@ async function addSlide(id) {
     );
     console.log(`${entry.name} is now ${number}`);
   }
-  await setOperation({ type: 'activate_template', templateId: slide.templateId });
+}
 
+/**
+ * Puts the slides of the set that is open in Studio in the order of SLIDES, in the set and in the lane, and
+ * renumbers them: `node carousel/build.mjs --reorder`. Nothing is authored again.
+ */
+async function reorderSlides() {
+  const read = async () => (await call('ograf_get_template_set')).templateSet.transitionLogic;
+  let logic = await read();
+  if (!logic) throw new Error('Open the reel\'s set in Studio first.');
+  const stateOf = (entry) => logic.states.find((state) => state.id === entry.id);
+  const missing = SLIDES.filter((entry) => !stateOf(entry));
+  if (missing.length) throw new Error(`The open set has no ${missing.map((entry) => entry.id).join(', ')}.`);
+
+  // From the last slide back, each goes in front of the one that follows it.
+  for (let index = SLIDES.length - 2; index >= 0; index--) {
+    await setOperation({
+      type: 'reorder_template',
+      templateId: stateOf(SLIDES[index]).templateId,
+      targetTemplateId: stateOf(SLIDES[index + 1]).templateId,
+      side: 'before',
+    });
+  }
+  // The lane's states take the same order, in the places the slides' states already hold.
+  logic = await read();
+  const ordered = SLIDES.map(stateOf);
+  let next = 0;
+  const states = logic.states.map((state) => (ordered.includes(state) ? ordered[next++] : state));
+  await setOperation({ type: 'set_transition_logic', definition: { ...logic, states } });
+  console.log('Order set:', states.map((state) => state.id).join(', '));
+
+  await renumber(SLIDES, stateOf);
+  await setOperation({ type: 'activate_template', templateId: stateOf(SLIDES[0]).templateId });
   const latest = await call('ograf_get_template_set');
   await call('ograf_save_template_set', {
     expectedRevision: latest.revision,
-    path: 'carousel/feature-reel.ogs',
+    path: `carousel/${REEL}.ogs`,
     confirm: true,
     overwrite: true,
     archiveMode: 'compact',
   });
-  console.log('Saved carousel/feature-reel.ogs; run carousel/export.mjs for the package');
+  console.log(`Saved carousel/${REEL}.ogs; run carousel/export.mjs for the package`);
 }
 
 async function main() {
@@ -2042,15 +2090,15 @@ async function main() {
   const latest = await call('ograf_get_template_set');
   await call('ograf_save_template_set', {
     expectedRevision: latest.revision,
-    path: 'carousel/feature-reel.ogs',
+    path: `carousel/${REEL}.ogs`,
     confirm: true,
     overwrite: true,
   });
-  console.log('Saved carousel/feature-reel.ogs');
+  console.log(`Saved carousel/${REEL}.ogs`);
 
   const ready = await call('ograf_get_template_set');
   const exported = await call('ograf_export_coordinated_package', {
-    path: 'graphics/feature-reel.ograf.zip',
+    path: `graphics/${REEL}.ograf.zip`,
     expectedRevision: ready.revision,
     operationId: `feature-reel-${Date.now()}`,
     confirm: true,
@@ -2061,7 +2109,8 @@ async function main() {
 }
 
 const adding = process.argv.indexOf('--add');
-(adding > 0 ? addSlide(process.argv[adding + 1]) : main()).catch((error) => {
+const run = process.argv.includes('--reorder') ? reorderSlides() : adding > 0 ? addSlide(process.argv[adding + 1]) : main();
+run.catch((error) => {
   console.error(error);
   process.exit(1);
 });
