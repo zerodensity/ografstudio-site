@@ -5,7 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import {LevelTag} from '@site/src/components/ExampleTags';
-import HeroReel, {type ReelEdition} from '@site/src/components/HeroReel';
+import HeroReel from '@site/src/components/HeroReel';
 import OGrafExample from '@site/src/components/OGrafExample';
 import {DINO_RUN} from '@site/src/components/OGrafExample/dinoRun';
 import {LIVE_MARKETS} from '@site/src/components/OGrafExample/liveMarkets';
@@ -124,7 +124,7 @@ function Downloads({children}: {children: ReactNode}): ReactNode {
   );
 }
 
-function Hero({reel}: {reel: ReelEdition}): ReactNode {
+function Hero(): ReactNode {
   return (
     <header className={styles.hero}>
       <div className={styles.heroInner}>
@@ -150,7 +150,7 @@ function Hero({reel}: {reel: ReelEdition}): ReactNode {
             </Downloads>
           </div>
         </div>
-        <HeroReel edition={reel} />
+        <HeroReel />
       </div>
     </header>
   );
@@ -399,25 +399,16 @@ function CallToAction(): ReactNode {
   );
 }
 
-/**
- * The homepage. `reel` picks the reel it plays: the unlisted page /preview-0-50/ is this page with the next
- * reel, and asks not to be listed.
- */
-export function HomePage({reel = 'live'}: {reel?: ReelEdition}): ReactNode {
-  const unlisted = reel !== 'live';
+export default function Home(): ReactNode {
   return (
     <Layout description="OGraf Studio is an open-source, browser-based editor for EBU OGraf-compatible broadcast graphics: lower thirds, scoreboards, tickers and full-screen graphics.">
       <Head>
         <title>{HOME_TITLE}</title>
         <meta property="og:title" content={HOME_TITLE} />
-        {unlisted ? (
-          <meta name="robots" content="noindex, nofollow" />
-        ) : (
-          <script type="application/ld+json">{JSON.stringify(WEBSITE)}</script>
-        )}
+        <script type="application/ld+json">{JSON.stringify(WEBSITE)}</script>
       </Head>
       <div className={styles.home}>
-        <Hero reel={reel} />
+        <Hero />
         <main>
           <Proof />
           <LiveDemo />
@@ -429,8 +420,4 @@ export function HomePage({reel = 'live'}: {reel?: ReelEdition}): ReactNode {
       </div>
     </Layout>
   );
-}
-
-export default function Home(): ReactNode {
-  return <HomePage />;
 }

@@ -21,8 +21,7 @@ type Hold = 'pointer' | 'touch' | 'paused' | 'offscreen' | 'hidden' | 'reduced-m
 const LANE = 'reel';
 const TICKER_LANE = 'ticker';
 const TICKER_STATE = 'ticker-on';
-/** Every slide in the reel's source, with the number the slide itself shows. */
-const EVERY_SLIDE = [
+const SLIDES = [
   {
     id: 'playout',
     number: '01',
@@ -98,37 +97,9 @@ const EVERY_SLIDE = [
     dwell: 11000,
   },
 ];
-/** The slide that announces Studio 0.50. Until the release only the preview edition has it. */
-const UNRELEASED_SLIDE = 'playout';
-
-/** One reel: its package in graphics.json, its slides in order and the slides with controls of their own. */
-function edition(slug: 'feature-reel' | 'feature-reel-0-50', slides: typeof EVERY_SLIDE) {
-  return {
-    slug,
-    slides,
-    mediaSlide: slides.findIndex((slide) => slide.id === 'media'),
-    monitorSlide: slides.findIndex((slide) => slide.id === 'transitions'),
-    communitySlide: slides.findIndex((slide) => slide.id === 'community'),
-  };
-}
-
-/**
- * `live` is the reel the homepage plays. `preview` is the next one, with the Studio 0.50 slide, which only
- * the unlisted page /preview-0-50/ plays until the release. On release day `preview` becomes the only
- * reel: see carousel/README.md.
- */
-const EDITIONS = {
-  live: edition(
-    'feature-reel',
-    EVERY_SLIDE.filter((slide) => slide.id !== UNRELEASED_SLIDE).map((slide, index) => ({
-      ...slide,
-      // The package without the unreleased slide numbers its slides without a gap.
-      number: String(index + 1).padStart(2, '0'),
-    })),
-  ),
-  preview: edition('feature-reel-0-50', EVERY_SLIDE),
-};
-export type ReelEdition = keyof typeof EDITIONS;
+const MEDIA_INDEX = SLIDES.findIndex((slide) => slide.id === 'media');
+const MONITOR_SLIDE = SLIDES.findIndex((slide) => slide.id === 'transitions');
+const COMMUNITY_SLIDE = SLIDES.findIndex((slide) => slide.id === 'community');
 const LINKEDIN_GROUP = 'https://www.linkedin.com/groups/40618425/';
 /** The reel's first frame, for image search and for a reader who doesn't see it. */
 const POSTER_ALT = 'Broadcast graphics made in OGraf Studio';
@@ -229,20 +200,10 @@ function useTimecode(ref: React.RefObject<HTMLElement | null>, running: boolean)
  * largest paint, so the browser fetches it first and in the size the screen needs. The 640 and 960 files are
  * scaled copies of the full one: remake them when it changes.
  */
-function Poster({
-  edition: editionName,
-  hidden = false,
-  ref,
-}: {
-  edition: ReelEdition;
-  hidden?: boolean;
-  ref?: React.Ref<HTMLImageElement>;
-}): ReactNode {
-  // Each reel opens on its own first slide, so each has its own poster, named after its package.
-  const {slug} = EDITIONS[editionName];
-  const full = useBaseUrl(`/img/${slug}-poster.webp`);
-  const medium = useBaseUrl(`/img/${slug}-poster-960.webp`);
-  const small = useBaseUrl(`/img/${slug}-poster-640.webp`);
+function Poster({hidden = false, ref}: {hidden?: boolean; ref?: React.Ref<HTMLImageElement>}): ReactNode {
+  const full = useBaseUrl('/img/feature-reel-poster.webp');
+  const medium = useBaseUrl('/img/feature-reel-poster-960.webp');
+  const small = useBaseUrl('/img/feature-reel-poster-640.webp');
   return (
     <img
       ref={ref}
@@ -259,9 +220,8 @@ function Poster({
   );
 }
 
-function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
-  const {slug, slides, mediaSlide, monitorSlide, communitySlide} = EDITIONS[editionName];
-  const entry = graphics[slug];
+function Reel(): ReactNode {
+  const entry = graphics['feature-reel'];
   const playerUrl = useBaseUrl('/player/ograf-player.js');
   const manifestUrl = useBaseUrl(entry.manifest);
   const downloadUrl = useBaseUrl(entry.download);
@@ -343,17 +303,17 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
 
   // Dwell timer: it stops while anything holds the rundown, and resumes where it left off.
   const holds = useRef(new Set<Hold>());
-  const dwell = useRef({timer: undefined as number | undefined, remaining: slides[0].dwell, since: 0});
+  const dwell = useRef({timer: undefined as number | undefined, remaining: SLIDES[0].dwell, since: 0});
 
   const take = useCallback((index: number) => {
     activeRef.current = index;
     setActive(index);
     setProgressKey((key) => key + 1);
-    dwell.current.remaining = slides[index].dwell;
-    soundRef.current?.setOnMedia(index === mediaSlide);
+    dwell.current.remaining = SLIDES[index].dwell;
+    soundRef.current?.setOnMedia(index === MEDIA_INDEX);
     // A newer Take supersedes one still running, and that rejection isn't a failure.
     playerRef.current
-      ?.action('transition.take', {slotId: LANE, stateId: slides[index].id})
+      ?.action('transition.take', {slotId: LANE, stateId: SLIDES[index].id})
       .catch(() => undefined);
   }, []);
 
@@ -362,7 +322,7 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
     if (holds.current.size > 0 || !playerRef.current) return;
     dwell.current.since = performance.now();
     dwell.current.timer = window.setTimeout(() => {
-      take((activeRef.current + 1) % slides.length);
+      take((activeRef.current + 1) % SLIDES.length);
       startDwell();
     }, dwell.current.remaining);
   }, [take]);
@@ -433,14 +393,14 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
     }
     soundRef.current ??= new ReelSound({in: soundIn, out: soundOut, film: soundFilm}, () => viewportRef.current);
     const reelSound = soundRef.current;
-    reelSound.setOnMedia(activeRef.current === mediaSlide);
+    reelSound.setOnMedia(activeRef.current === MEDIA_INDEX);
     setSound(true);
     reelSound.enable().catch((error: unknown) => {
       console.error('Feature reel sound failed to load', error);
       reelSound.disable();
       setSound(false);
     });
-    choose(mediaSlide);
+    choose(MEDIA_INDEX);
   }, [sound, soundIn, soundOut, soundFilm, choose]);
   useEffect(() => () => soundRef.current?.dispose(), []);
 
@@ -522,10 +482,10 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
             parked = false;
             setStatus('on-air');
             setProgressKey((key) => key + 1);
-            dwell.current.remaining = slides[activeRef.current].dwell;
+            dwell.current.remaining = SLIDES[activeRef.current].dwell;
             // The poster stays up until the slide is back in, as when the reel starts.
             playerRef.current
-              .action('transition.take', {slotId: LANE, stateId: slides[activeRef.current].id})
+              .action('transition.take', {slotId: LANE, stateId: SLIDES[activeRef.current].id})
               .catch(() => undefined)
               .finally(() => setRevealed(true));
             if (tickerRef.current)
@@ -688,11 +648,11 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
             // Narrow layouts lay the slides out as one row of buttons, or as even rows of up to four.
             style={
               {
-                '--reel-cues': slides.length,
-                '--reel-cues-short': Math.ceil(slides.length / Math.ceil(slides.length / 4)),
+                '--reel-cues': SLIDES.length,
+                '--reel-cues-short': Math.ceil(SLIDES.length / Math.ceil(SLIDES.length / 4)),
               } as React.CSSProperties
             }>
-            {slides.map((slide, index) => {
+            {SLIDES.map((slide, index) => {
               const isActive = index === active;
               return (
                 <li key={slide.id} className={isActive ? styles.rowActive : undefined}>
@@ -806,15 +766,15 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
           className={styles.stage}
           style={backdrop}
           role="group"
-          aria-label={`OGraf Studio feature reel, showing ${slides[active].name}`}
+          aria-label={`OGraf Studio feature reel, showing ${SLIDES[active].name}`}
           onPointerEnter={(event) => event.pointerType === 'mouse' && !expanded && setHold('pointer', true)}
           onPointerLeave={(event) => event.pointerType === 'mouse' && setHold('pointer', false)}
           onPointerMove={onStagePointerMove}
           onPointerDown={onStagePointerDown}>
-          <Poster edition={editionName} ref={posterRef} hidden={revealed} />
+          <Poster ref={posterRef} hidden={revealed} />
           <BackdropCamera />
           <div ref={viewportRef} className={`${styles.viewport} ${revealed ? '' : styles.viewportWaiting}`} />
-          {onAir && active === mediaSlide && !sound && (
+          {onAir && active === MEDIA_INDEX && !sound && (
             <button type="button" className={`${styles.stageChip} ${styles.soundChip}`} onClick={toggleSound}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor" d={TOGGLE_ICONS.sound} />
@@ -822,7 +782,7 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
               Turn on sound
             </button>
           )}
-          {onAir && active === monitorSlide && camera.available && !camera.on && (
+          {onAir && active === MONITOR_SLIDE && camera.available && !camera.on && (
             <button
               type="button"
               className={`${styles.stageChip} ${styles.cameraChip}`}
@@ -837,7 +797,7 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
             </button>
           )}
           {/* OGraf rules can't open a page, so the button drawn in the graphic gets a real link on top. */}
-          {onAir && active === communitySlide && (
+          {onAir && active === COMMUNITY_SLIDE && (
             <a
               className={styles.joinLink}
               href={LINKEDIN_GROUP}
@@ -877,7 +837,7 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
               role="group"
               aria-label="Reel controls">
               {bar.grip}
-              {slides.map((slide, index) => (
+              {SLIDES.map((slide, index) => (
                 <button
                   key={slide.id}
                   type="button"
@@ -906,8 +866,8 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
 
       {/* The rundown's description folds away on small screens, so it repeats here. */}
       <p className={styles.mobileLine} aria-live="off">
-        {slides[active].line}
-        {active === communitySlide && (
+        {SLIDES[active].line}
+        {active === COMMUNITY_SLIDE && (
           <>
             {' '}
             <a href={LINKEDIN_GROUP} target="_blank" rel="noopener noreferrer">
@@ -957,14 +917,14 @@ function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
  * What the page shows before the reel can run: the poster where the picture will be, laid out as the reel
  * lays it out, so the reel doesn't pop into an empty space as the page loads.
  */
-function ReelPlaceholder({edition}: {edition: ReelEdition}): ReactNode {
+function ReelPlaceholder(): ReactNode {
   return (
     <div className={styles.reel}>
       <div className={styles.deck}>
         <div className={styles.console} />
         <div className={styles.stageShell}>
           <div className={styles.stage}>
-            <Poster edition={edition} />
+            <Poster />
           </div>
         </div>
       </div>
@@ -972,6 +932,6 @@ function ReelPlaceholder({edition}: {edition: ReelEdition}): ReactNode {
   );
 }
 
-export default function HeroReel({edition = 'live'}: {edition?: ReelEdition}): ReactNode {
-  return <BrowserOnly fallback={<ReelPlaceholder edition={edition} />}>{() => <Reel edition={edition} />}</BrowserOnly>;
+export default function HeroReel(): ReactNode {
+  return <BrowserOnly fallback={<ReelPlaceholder />}>{() => <Reel />}</BrowserOnly>;
 }

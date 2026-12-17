@@ -3,8 +3,8 @@ const endpoint = process.env.OGRAF_MCP_URL ?? 'http://127.0.0.1:4398/mcp';
 let nextId = 1;
 
 /**
- * The file name the set and its package are written under. `REEL=feature-reel-0-50` writes the next reel
- * while the site keeps two: see README.md.
+ * The file name the set and its package are written under. `REEL` names another one, for a reel that is
+ * kept beside the homepage reel until it replaces it.
  */
 export const REEL = process.env.REEL ?? 'feature-reel';
 

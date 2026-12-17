@@ -142,24 +142,13 @@
     "fields": 5,
     "actions": 0
   },
-  "feature-reel-0-50": {
-    "name": "OGraf Studio Feature Reel",
-    "manifest": "/graphics/feature-reel-0-50/set-c5e29362-1082-4a99-add8-dc6c4fd0a333-rt.ograf.json",
-    "download": "/graphics/feature-reel-0-50.ograf.zip",
-    "bytes": 3205157,
-    "source": "/graphics/feature-reel-0-50.ogs",
-    "sourceBytes": 2396262,
-    "poster": null,
-    "fields": 0,
-    "actions": 4
-  },
   "feature-reel": {
     "name": "OGraf Studio Feature Reel",
     "manifest": "/graphics/feature-reel/set-c5e29362-1082-4a99-add8-dc6c4fd0a333-rt.ograf.json",
     "download": "/graphics/feature-reel.ograf.zip",
-    "bytes": 2361009,
+    "bytes": 3205157,
     "source": "/graphics/feature-reel.ogs",
-    "sourceBytes": 2134547,
+    "sourceBytes": 2396262,
     "poster": null,
     "fields": 0,
     "actions": 4

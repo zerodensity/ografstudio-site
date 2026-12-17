@@ -25,8 +25,8 @@ const sourceDir = path.join(siteRoot, 'graphics');
 const editableDirs = [path.join(siteRoot, 'examples-src'), path.join(siteRoot, 'carousel')];
 const outputDir = path.join(siteRoot, 'static', 'graphics');
 const indexFile = path.join(siteRoot, 'src', 'data', 'graphics.json');
-/** Packages a page plays as it opens, whose script is minified for the browser: the reel, and the next reel on its preview page. */
-const MINIFIED_FOR_THE_PAGE = new Set(['feature-reel', 'feature-reel-0-50']);
+/** Packages a page plays as it opens, whose script is minified for the browser. */
+const MINIFIED_FOR_THE_PAGE = new Set(['feature-reel']);
 
 /** Minifies an exported package's module in place. Licence comments stay, as the licences require. */
 async function minifyModule(file) {

@@ -11,33 +11,6 @@ package, `graphics/feature-reel.ograf.zip`, and played by the OGraf web player.
   corner marks exactly, so `SAFE` and `BAND` in `build.mjs` have to match `.corner` in
   `src/components/HeroReel/styles.module.css`.
 
-## The Studio 0.50 preview
-
-Until Studio 0.50 is announced the site holds two reels:
-
-- `feature-reel.ogs` and `graphics/feature-reel.ograf.zip` are the reel the homepage plays: eight slides,
-  without the Playout slide.
-- `feature-reel-0-50.ogs` and `graphics/feature-reel-0-50.ograf.zip` are the next reel, which opens on the
-  Playout slide: it is number 01 and the other slides follow. It has its own poster,
-  `static/img/feature-reel-0-50-poster*.webp`. Only the unlisted page `/preview-0-50/` plays it. That page is the homepage with
-  the other reel (`src/pages/preview-0-50.tsx`); nothing links to it, it asks not to be listed and the
-  sitemap leaves it out.
-
-The rest of this file, `build.mjs` and `export.mjs` describe the next reel. They write to the
-`feature-reel` names unless `REEL` says otherwise, so until the release run them with
-`REEL=feature-reel-0-50`.
-
-On release day:
-
-1. Move `feature-reel-0-50.ogs` over `feature-reel.ogs`,
-   `graphics/feature-reel-0-50.ograf.zip` over `graphics/feature-reel.ograf.zip` and the three
-   `static/img/feature-reel-0-50-poster*.webp` files over `static/img/feature-reel-poster*.webp`.
-2. In `src/components/HeroReel/index.tsx` drop `EDITIONS` and the `edition` props, so the component plays
-   `EVERY_SLIDE` from `feature-reel` behind the `feature-reel` poster. Drop the `reel` prop in `src/pages/index.tsx`.
-3. Delete `src/pages/preview-0-50.tsx`, its entry in the sitemap's `ignorePatterns` in
-   `docusaurus.config.ts` and the `feature-reel-0-50` name in `scripts/extract-graphics.mjs`.
-4. Delete this section.
-
 ## Files
 
 - `build.mjs` authors the whole set through Studio's MCP server, saves `feature-reel.ogs` (the

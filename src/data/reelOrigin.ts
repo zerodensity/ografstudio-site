@@ -3,7 +3,7 @@ import {MODEL, type ExampleOrigin} from './examples';
 /** The homepage reel's prompts, in order. Add one when a new prompt changes the reel. */
 export const REEL_ORIGIN: ExampleOrigin = {
   model: MODEL,
-  generationTime: 'About 1 hour',
+  generationTime: 'About 1 hour 15 minutes',
   prompts: [
     'Replace the static image at the top of the homepage with a dynamic carousel. Build it with OGraf Studio and make it run in our web player. It should show these features: Transition Logic, shaders, touch-enabled controls, media capabilities, and AI (both in-Studio assistance and MCP).',
     'Give all our web players a checkered background by default, with controls for changing it.',
@@ -14,5 +14,7 @@ export const REEL_ORIGIN: ExampleOrigin = {
     'Apply the signal glitch shader parameters shown in this screenshot.',
     "Add two slides. One shows OGraf Studio itself, because the website doesn't show the product's interface or the editor's features. The other invites people to join our OGraf Studio LinkedIn group, with the link and a visual message.",
     'On The Editor slide, add the TVBEurope award logo. On the AI and MCP slide, mention the skills that teach models how to use the editor best.',
+    "Add a slide that matches the spirit and visual tone of the others: OGraf Studio 0.50 is out, with support for OBS, vMix, CasparCG and Stream Deck. Use those products' own logos beside their names, and make the Stream Deck look like the real panel and its keys.",
+    'Make it the first slide. End its headline with an exclamation mark, mark it "New!" in red in the list beside the carousel, and put the Stream Deck on a lighter blue background so its edges show.',
   ],
 };
