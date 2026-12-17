@@ -142,6 +142,17 @@
     "fields": 5,
     "actions": 0
   },
+  "feature-reel-0-50": {
+    "name": "OGraf Studio Feature Reel",
+    "manifest": "/graphics/feature-reel-0-50/set-c5e29362-1082-4a99-add8-dc6c4fd0a333-rt.ograf.json",
+    "download": "/graphics/feature-reel-0-50.ograf.zip",
+    "bytes": 3216355,
+    "source": "/graphics/feature-reel-0-50.ogs",
+    "sourceBytes": 2396222,
+    "poster": null,
+    "fields": 0,
+    "actions": 4
+  },
   "feature-reel": {
     "name": "OGraf Studio Feature Reel",
     "manifest": "/graphics/feature-reel/set-c5e29362-1082-4a99-add8-dc6c4fd0a333-rt.ograf.json",

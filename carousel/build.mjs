@@ -327,6 +327,7 @@ const POSES = {
   media: { box: [872, 54, 952, 536], scrim: 0.3, edge: 0 },
   charts: { box: [48, 54, 1824, 972], scrim: 0.74, edge: 1 },
   ai: { box: [872, 54, 952, 972], scrim: 0.62, edge: 1 },
+  playout: { box: [48, 54, 1824, 972], scrim: 0.78, edge: 1 },
   community: { box: [-70, -70, 2060, 1220], scrim: 0.5, edge: 0 },
 };
 
@@ -1261,7 +1262,7 @@ const JOIN_BUTTON = [96, 672, 590, 112];
 
 function slideCommunity(s, assets) {
   copyColumn(s, {
-    number: '08',
+    number: '09',
     label: 'COMMUNITY',
     accent: C.cyan,
     top: 150,
@@ -1350,6 +1351,164 @@ function slideCommunity(s, assets) {
 }
 
 /** The ticker's own template: a floating band over the bottom of every slide. */
+const PLAYOUT_ASSETS = {
+  obs: ['obs-studio-logo.svg', 'image/svg+xml', 'OBS Studio logo'],
+  vmix: ['vmix-mark.png', 'image/png', 'vMix mark'],
+  caspar: ['casparcg-mark.png', 'image/png', 'CasparCG mark'],
+  elgato: ['elgato-mark-white.png', 'image/png', 'Elgato mark'],
+  deckBody: ['stream-deck-body.webp', 'image/webp', 'Stream Deck body'],
+  deckKeys: ['stream-deck-keys.webp', 'image/webp', 'Stream Deck keys'],
+  still: ['sunset-still.jpg', 'image/jpeg', 'Sunset still'],
+};
+
+/**
+ * What Studio 0.50 adds for playout: one Output link that OBS, vMix and CasparCG play, the dock, and
+ * the Stream Deck plugin. The loop presses the deck's Out and Take keys, and the lower third on the
+ * dock's Program monitor and the three ON AIR lamps follow.
+ */
+function slidePlayout(s, assets) {
+  const image = (name, box, asset, fit = 'contain') =>
+    s.raw({
+      type: 'add_layer',
+      kind: 'image',
+      name,
+      transform: { x: box[0], y: box[1], width: box[2], height: box[3] },
+      element: { src: `asset:${asset}`, fit },
+    });
+  const title = (name, box, content, color = C.ink, align = 'left') =>
+    s.text(name, box, content, { font: FONT.mono, size: 26, ls: 2, color, align });
+  // On air until the Out key at 200, off until the Take key at 300.
+  const onAir = (off) => [[0, 1], [210, 1], [224, off], [310, off], [324, 1], [LOOP, 1]];
+  const press = (at) => [[0, 0], [at - 4, 0], [at, 1], [at + 22, 1], [at + 36, 0], [LOOP, 0]];
+
+  s.rect('Eyebrow mark', [96, 107, 20, 20], C.green, 4);
+  s.both('Eyebrow mark', 30, 16);
+  s.text('Eyebrow', [132, 100, 700, 40], '08  NEW RELEASE', { font: FONT.mono, size: 28, color: C.green, ls: 2 });
+  s.both('Eyebrow', 28, 18);
+  // One line in two colours: three layers, placed by the words' widths in Plus Jakarta Sans 800 at 112 px.
+  [
+    ['OGraf Studio', 92, 720, C.ink],
+    ['0.50', 806, 280, C.green],
+    ['is out.', 1085, 360, C.ink],
+  ].forEach(([words, x, width, color], index) => {
+    const name = `Headline ${index + 1}`;
+    s.text(name, [x, 138, width, 126], words, { font: FONT.display, size: 112, weight: 800, lh: 1.08, ls: -2.5, color });
+    s.both(name, 20 - index * 2, 28);
+  });
+  s.text('Body', [96, 268, 1700, 60], 'Now with OBS, vMix, CasparCG and Stream Deck support.', {
+    size: 44,
+    weight: 600,
+    color: '#e6ecfa',
+  });
+  s.both('Body', 12, 24);
+
+  // The link every mixer plays.
+  s.rect('Link panel', [96, 360, 440, 250], C.panelGlass, 24);
+  s.both('Link panel', 12, 24, 'fade');
+  title('Link title', [128, 380, 260, 36], 'OUTPUT LINK');
+  title('Link tag', [344, 380, 160, 36], 'NEW', C.dim, 'right');
+  s.rect('Link field', [128, 434, 376, 68], C.track, 14);
+  s.text('Link address', [148, 434, 350, 68], 'localhost:4320/output/', { font: FONT.mono, size: 22, valign: 'middle' });
+  s.rect('Copy button', [128, 518, 140, 60], C.green, 14);
+  s.text('Copy label', [128, 518, 140, 60], 'Copy', { size: 25, weight: 700, color: C.navy, align: 'center', valign: 'middle' });
+  s.text('Link note', [286, 520, 240, 60], 'Clear background,\nfollows Program', { size: 21, color: C.muted, lh: 1.35 });
+  for (const name of ['Link title', 'Link tag', 'Link field', 'Link address', 'Copy button', 'Copy label', 'Link note'])
+    s.both(name, 10, 20, 'fade');
+
+  // The dock, as it sits in the mixer: a Program monitor and the two takes.
+  s.rect('Dock panel', [96, 630, 440, 330], C.panelGlass, 24);
+  s.both('Dock panel', 10, 24, 'fade');
+  title('Dock title', [128, 650, 160, 36], 'DOCK');
+  title('Dock tag', [244, 650, 260, 36], 'IN THE MIXER', C.dim, 'right');
+  const mon = [128, 700, 376, 160];
+  s.rect('Program monitor', mon, '#000000', 12);
+  s.raw({ type: 'set_layer_layout', layerName: 'Program monitor', clipChildren: true });
+  image('Program picture', mon, assets.still, 'cover');
+  s.rect('LT bar', [150, 796, 234, 30], C.blue, 5);
+  s.text('LT title', [161, 796, 220, 30], 'Summit ends in deal', { font: FONT.display, size: 15, weight: 800, valign: 'middle' });
+  s.rect('LT strap', [150, 828, 150, 16], '#ffffff');
+  s.text('LT strap text', [161, 828, 136, 16], 'Geneva, live', { size: 9, weight: 700, color: C.navy, valign: 'middle' });
+  for (const name of ['Program picture', 'LT bar', 'LT title', 'LT strap', 'LT strap text'])
+    s.raw({ type: 'set_layer_layout', layerName: name, parentId: 'Program monitor' });
+  for (const name of ['LT bar', 'LT title', 'LT strap', 'LT strap text']) s.loop(name, { opacity: onAir(0) });
+  s.rect('Program frame', mon, '#00000000', 12, { strokeColor: C.red, strokeWidth: 3 });
+  s.rect('PGM tally', [142, 716, 10, 10], C.red, 5);
+  s.text('PGM label', [162, 709, 200, 26], 'PROGRAM', { font: FONT.mono, size: 18, ls: 2 });
+  s.rect('Take in button', [128, 880, 180, 56], C.green, 14);
+  s.text('Take in label', [128, 880, 180, 56], 'Take in', { size: 24, weight: 700, color: C.navy, align: 'center', valign: 'middle' });
+  s.rect('Take out button', [324, 880, 180, 56], C.track, 14);
+  s.text('Take out label', [324, 880, 180, 56], 'Take out', { size: 24, weight: 700, align: 'center', valign: 'middle' });
+  for (const name of [
+    'Dock title', 'Dock tag', 'Program monitor', 'Program picture', 'LT bar', 'LT title', 'LT strap', 'LT strap text',
+    'Program frame', 'PGM tally', 'PGM label', 'Take in button', 'Take in label', 'Take out button', 'Take out label',
+  ])
+    s.both(name, 8, 20, 'fade');
+
+  // The link fans out to the three mixers.
+  const tiles = [
+    ['OBS', 'OBS Studio', 'Browser Source\nand a custom dock', assets.obs, [632, -52, 104, 104]],
+    ['vMix', 'vMix', 'Web Browser input\nand a control panel', assets.vmix, [638, -46, 92, 92]],
+    ['CasparCG', 'CasparCG', 'Plays the Output link\non a channel', assets.caspar, [640, -52, 88, 104]],
+  ];
+  const tileY = (index) => 360 + index * 206.5;
+  const mid = (index) => tileY(index) + 93.5;
+  s.rect('Link line', [536, 508.5, 30, 3], C.cyan);
+  s.both('Link line', 8, 10, 'wipe', { direction: 'right' });
+  s.rect('Link trunk', [564.5, mid(0) - 1.5, 3, mid(2) - mid(0) + 3], C.cyan);
+  s.both('Link trunk', 6, 12, 'fade');
+  s.ellipse('Link node', [560, 504, 12, 12], C.cyan);
+  s.both('Link node', 8, 10, 'fade');
+  tiles.forEach(([key, name, line, asset, mark], index) => {
+    const y = tileY(index);
+    const late = 4 - index * 2;
+    s.rect(`${key} branch`, [566, mid(index) - 1.5, 30, 3], C.cyan);
+    s.both(`${key} branch`, late, 10, 'wipe', { direction: 'right' });
+    s.rect(`${key} tile`, [596, y, 480, 187], C.panelGlass, 24);
+    image(`${key} mark`, [mark[0], mid(index) + mark[1], mark[2], mark[3]], asset);
+    s.text(`${key} name`, [768, mid(index) - 58, 300, 60], name, { font: FONT.display, size: 46, weight: 800, ls: -0.5 });
+    s.text(`${key} line`, [768, mid(index) + 6, 300, 64], line, { size: 23, color: C.muted, lh: 1.3 });
+    s.ellipse(`${key} lamp`, [962, y + 24, 9, 9], C.red);
+    s.text(`${key} on air`, [981, y + 15, 84, 26], 'ON AIR', { font: FONT.mono, size: 17, ls: 2 });
+    for (const part of ['tile', 'mark', 'name', 'line', 'lamp', 'on air']) s.both(`${key} ${part}`, late, 20, 'fade');
+    s.loop(`${key} lamp`, { opacity: onAir(0.2) });
+    s.loop(`${key} on air`, { opacity: onAir(0.35) });
+  });
+
+  // A Stream Deck with the plugin's own keys; assets/stream-deck-*.webp, see carousel/README.md.
+  s.rect('Deck panel', [1116, 360, 708, 600], '#050914f2', 24);
+  s.both('Deck panel', 8, 24, 'fade');
+  image('Elgato mark', [1150, 388, 80, 80], assets.elgato);
+  s.text('Deck name', [1250, 384, 420, 60], 'Stream Deck', { font: FONT.display, size: 46, weight: 800, ls: -0.5 });
+  s.text('Deck tag', [1252, 442, 520, 34], 'PLUGIN FOR OGRAF STUDIO', { font: FONT.mono, size: 21, ls: 2, color: C.dim });
+  const deck = [1148, 498, 644, 400];
+  image('Deck body', deck, assets.deckBody);
+  image('Deck keys', deck, assets.deckKeys);
+  s.text('Deck note', [1116, 918, 708, 30], 'YOUR LANES AND TEMPLATES, ON THE KEYS', {
+    font: FONT.mono,
+    size: 19,
+    ls: 1.5,
+    color: C.dim,
+    align: 'center',
+  });
+  for (const name of ['Elgato mark', 'Deck name', 'Deck tag', 'Deck body', 'Deck note']) s.both(name, 6, 20, 'fade');
+  s.both('Deck keys', 0, 16, 'fade');
+  // The keys are 104 px, 122 px apart, 26 px in from the body's corner. Take is the fourth of the bottom row, Out the fifth.
+  [
+    ['Out press', 4, C.red, 200],
+    ['Take press', 3, C.green, 300],
+  ].forEach(([name, column, color, at]) => {
+    s.raw({
+      type: 'add_layer',
+      kind: 'rectangle',
+      name,
+      transform: { x: deck[0] + 26 + column * 122, y: deck[1] + 26 + 2 * 122, width: 104, height: 104, opacity: 0 },
+      element: { fill: `${color}3d`, borderRadius: 15, strokeColor: color, strokeWidth: 4 },
+    });
+    s.loop(name, { opacity: press(at) });
+    s.leave(name);
+  });
+}
+
 async function sceneTicker(s, logoAsset) {
   const { x, y, width, height, radius } = BAND;
   s.rect('Band', [x, y, width, height], {
@@ -1491,6 +1650,7 @@ const SLIDES = [
   { id: 'media', name: 'Media' },
   { id: 'charts', name: 'Charts' },
   { id: 'ai', name: 'AI' },
+  { id: 'playout', name: 'Playout' },
   { id: 'community', name: 'Community' },
 ];
 // Charts come first because only the template opened from charts-seed.ogs has their renderer pinned.
@@ -1531,6 +1691,130 @@ async function formatTemplate(name, inFrames) {
   }
 }
 
+async function playoutAssets() {
+  const assets = {};
+  for (const [key, [file, mimeType, name]] of Object.entries(PLAYOUT_ASSETS)) {
+    assets[key] = (await importAsset({ path: `carousel/assets/${file}`, mimeType, name })).assets?.[0]?.id;
+    if (!assets[key]) throw new Error(`${file} asset id missing`);
+  }
+  return assets;
+}
+
+/** Moves the surface placed in the active template to the slide's pose. */
+async function poseSurface(component, slide) {
+  const pose = POSES[slide.id];
+  const placed = (await call('ograf_get_project')).project.compositions[0].layers;
+  const placedId = (source) => placed.find((layer) => layer.componentLink?.sourceLayerId === source).id;
+  await apply(
+    [
+      ...[component.surface, component.scrim, component.edge].map((source) => ({
+        type: 'update_transform',
+        layerId: placedId(source),
+        patch: { x: pose.box[0], y: pose.box[1], width: pose.box[2], height: pose.box[3] },
+      })),
+      { type: 'update_transform', layerId: placedId(component.scrim), patch: { opacity: pose.scrim } },
+      { type: 'update_transform', layerId: placedId(component.edge), patch: { opacity: pose.edge } },
+    ],
+    `Pose the surface for ${slide.name}`,
+  );
+}
+
+/** A slide's pose as the reel lane's values for the shared surface. */
+function sharedValues(component, slideId) {
+  const pose = POSES[slideId];
+  const { surface, scrim, edge } = component;
+  const geometry = (layer) => [
+    ['x', pose.box[0]],
+    ['y', pose.box[1]],
+    ['width', pose.box[2]],
+    ['height', pose.box[3]],
+  ].map(([property, value]) => ({ instanceId: component.instanceId, sourceLayerId: layer, property, value }));
+  const fade = (layer, value) => ({ instanceId: component.instanceId, sourceLayerId: layer, property: 'opacity', value });
+  return [
+    ...geometry(surface),
+    fade(surface, 1),
+    ...geometry(scrim),
+    fade(scrim, pose.scrim),
+    ...geometry(edge),
+    fade(edge, pose.edge),
+  ];
+}
+
+// Slides that need nothing after their own layers, so --add can author them alone.
+const ADDABLE = { playout: async (s) => slidePlayout(s, await playoutAssets()) };
+
+/**
+ * Adds one slide to the set that is open in Studio and leaves the others as they are:
+ * `node carousel/build.mjs --add playout`. Open carousel/feature-reel.ogs in Studio first.
+ */
+async function addSlide(id) {
+  const slide = SLIDES.find((entry) => entry.id === id);
+  if (!slide || !ADDABLE[id]) throw new Error(`"${id}" can't be added on its own.`);
+  const logic = (await call('ograf_get_template_set')).templateSet.transitionLogic;
+  if (!logic) throw new Error('Open carousel/feature-reel.ogs in Studio first.');
+  if (logic.states.some((state) => state.id === id)) throw new Error(`The open set already has "${id}".`);
+  const instance = logic.sharedInstances.find((entry) => entry.slotId === SLOT);
+  const sources = [...new Set(logic.states.find((state) => state.slotId === SLOT).sharedValues.map((value) => value.sourceLayerId))];
+  const component = { componentId: instance.componentAssetId, instanceId: instance.id, surface: sources[0], scrim: sources[1], edge: sources[2] };
+
+  await setOperation({ type: 'new_template', originalPrompt: 'A template of the ografstudio.org feature reel.' });
+  slide.templateId = (await call('ograf_get_template_set')).activeTemplateId;
+  await formatTemplate(slide.name, IN);
+  await apply(
+    [{ type: 'instantiate_component', componentId: component.componentId, instanceId: component.instanceId, linked: true }],
+    'Place the shared surface',
+  );
+  await poseSurface(component, slide);
+
+  const s = scene();
+  await ADDABLE[id](s);
+  const parentOps = s.ops.filter((op) => op.type === 'set_layer_layout' && op.parentId);
+  await importFonts(fontsUsed(s.ops));
+  await apply(s.ops.filter((op) => !parentOps.includes(op)), `Author ${slide.name}`);
+  const after = await layerIds();
+  if (parentOps.length)
+    await apply(parentOps.map((op) => ({ ...op, parentId: after[op.parentId] })), `Clip ${slide.name} children`);
+  console.log(`Authored ${slide.name}`);
+
+  // Its place in the set and in the lane: before the next slide the set already has.
+  const position = SLIDES.indexOf(slide);
+  const later = SLIDES.slice(position + 1).filter((entry) => logic.states.some((state) => state.id === entry.id));
+  const stateOf = (entry) => logic.states.find((state) => state.id === entry.id);
+  await setOperation({ type: 'rename_template', templateId: slide.templateId, name: slide.name });
+  if (later.length)
+    await setOperation({ type: 'reorder_template', templateId: slide.templateId, targetTemplateId: stateOf(later[0]).templateId, side: 'before' });
+  const state = { id, name: slide.name, slotId: SLOT, templateId: slide.templateId, sharedValues: sharedValues(component, id) };
+  const states = [...logic.states];
+  states.splice(later.length ? states.indexOf(stateOf(later[0])) : states.findLastIndex((entry) => entry.slotId === SLOT) + 1, 0, state);
+  await setOperation({ type: 'set_transition_logic', definition: { ...logic, states } });
+  console.log('Transition Logic set');
+
+  // The slides after it move up a number.
+  for (const entry of later) {
+    await setOperation({ type: 'activate_template', templateId: stateOf(entry).templateId });
+    const { project } = await call('ograf_get_project');
+    const eyebrow = project.compositions[0].layers.find((layer) => layer.name === 'Eyebrow');
+    const number = String(SLIDES.indexOf(entry) + 1).padStart(2, '0');
+    if (!eyebrow || eyebrow.element.content.startsWith(number)) continue;
+    await apply(
+      [{ type: 'update_element', layerId: eyebrow.id, patch: { content: eyebrow.element.content.replace(/^\d\d/, number) } }],
+      `Renumber ${entry.name}`,
+    );
+    console.log(`${entry.name} is now ${number}`);
+  }
+  await setOperation({ type: 'activate_template', templateId: slide.templateId });
+
+  const latest = await call('ograf_get_template_set');
+  await call('ograf_save_template_set', {
+    expectedRevision: latest.revision,
+    path: 'carousel/feature-reel.ogs',
+    confirm: true,
+    overwrite: true,
+    archiveMode: 'compact',
+  });
+  console.log('Saved carousel/feature-reel.ogs; run carousel/export.mjs for the package');
+}
+
 async function main() {
   const lottie = JSON.parse(await readFile(new URL('./assets/pulse-rings.json', import.meta.url), 'utf8'));
 
@@ -1544,7 +1828,7 @@ async function main() {
   let component = null;
 
   for (const [index, slide] of AUTHORING_ORDER.entries()) {
-    if (index > 0) await setOperation({ type: 'new_template' });
+    if (index > 0) await setOperation({ type: 'new_template', originalPrompt: 'A template of the ografstudio.org feature reel.' });
     slide.templateId = (await call('ograf_get_template_set')).activeTemplateId;
     await formatTemplate(slide.name, IN);
 
@@ -1573,21 +1857,7 @@ async function main() {
       );
     }
 
-    const pose = POSES[slide.id];
-    const placed = (await call('ograf_get_project')).project.compositions[0].layers;
-    const placedId = (source) => placed.find((layer) => layer.componentLink?.sourceLayerId === source).id;
-    await apply(
-      [
-        ...[component.surface, component.scrim, component.edge].map((source) => ({
-          type: 'update_transform',
-          layerId: placedId(source),
-          patch: { x: pose.box[0], y: pose.box[1], width: pose.box[2], height: pose.box[3] },
-        })),
-        { type: 'update_transform', layerId: placedId(component.scrim), patch: { opacity: pose.scrim } },
-        { type: 'update_transform', layerId: placedId(component.edge), patch: { opacity: pose.edge } },
-      ],
-      `Pose the surface for ${slide.name}`,
-    );
+    await poseSurface(component, slide);
 
     const s = scene();
     const assets = {};
@@ -1632,6 +1902,7 @@ async function main() {
       await slideCharts(s, { id: pinned.manifest.id, version: pinned.manifest.version, sha256: pinned.sha256 });
     }
     if (slide.id === 'ai') slideAI(s);
+    if (slide.id === 'playout') slidePlayout(s, await playoutAssets());
     if (slide.id === 'studio') await slideStudio(s, shots, assets);
     if (slide.id === 'community') slideCommunity(s, assets);
 
@@ -1679,7 +1950,7 @@ async function main() {
     console.log(`Authored ${slide.name}`);
   }
 
-  await setOperation({ type: 'new_template' });
+  await setOperation({ type: 'new_template', originalPrompt: 'A template of the ografstudio.org feature reel.' });
   const tickerTemplateId = (await call('ograf_get_template_set')).activeTemplateId;
   await formatTemplate('Ticker', TICKER_IN);
   const logoAsset = (await importAsset({ path: 'carousel/assets/ograf-studio-logo-ticker.png', mimeType: 'image/png', name: 'OGraf Studio logo' })).assets?.[0]?.id;
@@ -1697,24 +1968,7 @@ async function main() {
   // Transition Logic: a reel lane with one state per slide and one surface that morphs between them, and
   // a ticker lane that runs on its own. The surface makes room while the ticker is on.
   const { surface, scrim, edge } = component;
-  const values = (slideId) => {
-    const pose = POSES[slideId];
-    const geometry = (layer) => [
-      ['x', pose.box[0]],
-      ['y', pose.box[1]],
-      ['width', pose.box[2]],
-      ['height', pose.box[3]],
-    ].map(([property, value]) => ({ instanceId: component.instanceId, sourceLayerId: layer, property, value }));
-    const fade = (layer, value) => ({ instanceId: component.instanceId, sourceLayerId: layer, property: 'opacity', value });
-    return [
-      ...geometry(surface),
-      fade(surface, 1),
-      ...geometry(scrim),
-      fade(scrim, pose.scrim),
-      ...geometry(edge),
-      fade(edge, pose.edge),
-    ];
-  };
+  const values = (slideId) => sharedValues(component, slideId);
   const first = POSES[SLIDES[0].id];
   const definition = {
     version: 5,
@@ -1806,7 +2060,8 @@ async function main() {
   console.log(JSON.stringify(exported).slice(0, 800));
 }
 
-main().catch((error) => {
+const adding = process.argv.indexOf('--add');
+(adding > 0 ? addSlide(process.argv[adding + 1]) : main()).catch((error) => {
   console.error(error);
   process.exit(1);
 });

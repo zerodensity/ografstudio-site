@@ -21,7 +21,8 @@ type Hold = 'pointer' | 'touch' | 'paused' | 'offscreen' | 'hidden' | 'reduced-m
 const LANE = 'reel';
 const TICKER_LANE = 'ticker';
 const TICKER_STATE = 'ticker-on';
-const SLIDES = [
+/** Every slide in the reel's source, with the number the slide itself shows. */
+const EVERY_SLIDE = [
   {
     id: 'studio',
     number: '01',
@@ -79,17 +80,53 @@ const SLIDES = [
     dwell: 11000,
   },
   {
-    id: 'community',
+    id: 'playout',
     number: '08',
+    name: 'Playout in 0.50',
+    short: 'Playout',
+    line: 'New in Studio 0.50: one Output link plays in OBS, vMix and CasparCG, a dock puts the controls in the mixer, and a Stream Deck plugin takes templates from its keys.',
+    dwell: 12000,
+  },
+  {
+    id: 'community',
+    number: '09',
     name: 'Join the community',
     short: 'Join',
     line: 'The OGraf Studio Community on LinkedIn. Ask questions and share what you make.',
     dwell: 11000,
   },
 ];
-const MEDIA_INDEX = SLIDES.findIndex((slide) => slide.id === 'media');
-const MONITOR_SLIDE = SLIDES.findIndex((slide) => slide.id === 'transitions');
-const COMMUNITY_SLIDE = SLIDES.findIndex((slide) => slide.id === 'community');
+/** The slide that announces Studio 0.50. Until the release only the preview edition has it. */
+const UNRELEASED_SLIDE = 'playout';
+
+/** One reel: its package in graphics.json, its slides in order and the slides with controls of their own. */
+function edition(slug: 'feature-reel' | 'feature-reel-0-50', slides: typeof EVERY_SLIDE) {
+  return {
+    slug,
+    slides,
+    mediaSlide: slides.findIndex((slide) => slide.id === 'media'),
+    monitorSlide: slides.findIndex((slide) => slide.id === 'transitions'),
+    communitySlide: slides.findIndex((slide) => slide.id === 'community'),
+  };
+}
+
+/**
+ * `live` is the reel the homepage plays. `preview` is the next one, with the Studio 0.50 slide, which only
+ * the unlisted page /preview-0-50/ plays until the release. On release day `preview` becomes the only
+ * reel: see carousel/README.md.
+ */
+const EDITIONS = {
+  live: edition(
+    'feature-reel',
+    EVERY_SLIDE.filter((slide) => slide.id !== UNRELEASED_SLIDE).map((slide, index) => ({
+      ...slide,
+      // The package without the unreleased slide numbers its slides without a gap.
+      number: String(index + 1).padStart(2, '0'),
+    })),
+  ),
+  preview: edition('feature-reel-0-50', EVERY_SLIDE),
+};
+export type ReelEdition = keyof typeof EDITIONS;
 const LINKEDIN_GROUP = 'https://www.linkedin.com/groups/40618425/';
 /** The reel's first frame, for image search and for a reader who doesn't see it. */
 const POSTER_ALT = 'Broadcast graphics made in OGraf Studio';
@@ -210,8 +247,9 @@ function Poster({hidden = false, ref}: {hidden?: boolean; ref?: React.Ref<HTMLIm
   );
 }
 
-function Reel(): ReactNode {
-  const entry = graphics['feature-reel'];
+function Reel({edition: editionName}: {edition: ReelEdition}): ReactNode {
+  const {slug, slides, mediaSlide, monitorSlide, communitySlide} = EDITIONS[editionName];
+  const entry = graphics[slug];
   const playerUrl = useBaseUrl('/player/ograf-player.js');
   const manifestUrl = useBaseUrl(entry.manifest);
   const downloadUrl = useBaseUrl(entry.download);
@@ -293,17 +331,17 @@ function Reel(): ReactNode {
 
   // Dwell timer: it stops while anything holds the rundown, and resumes where it left off.
   const holds = useRef(new Set<Hold>());
-  const dwell = useRef({timer: undefined as number | undefined, remaining: SLIDES[0].dwell, since: 0});
+  const dwell = useRef({timer: undefined as number | undefined, remaining: slides[0].dwell, since: 0});
 
   const take = useCallback((index: number) => {
     activeRef.current = index;
     setActive(index);
     setProgressKey((key) => key + 1);
-    dwell.current.remaining = SLIDES[index].dwell;
-    soundRef.current?.setOnMedia(index === MEDIA_INDEX);
+    dwell.current.remaining = slides[index].dwell;
+    soundRef.current?.setOnMedia(index === mediaSlide);
     // A newer Take supersedes one still running, and that rejection isn't a failure.
     playerRef.current
-      ?.action('transition.take', {slotId: LANE, stateId: SLIDES[index].id})
+      ?.action('transition.take', {slotId: LANE, stateId: slides[index].id})
       .catch(() => undefined);
   }, []);
 
@@ -312,7 +350,7 @@ function Reel(): ReactNode {
     if (holds.current.size > 0 || !playerRef.current) return;
     dwell.current.since = performance.now();
     dwell.current.timer = window.setTimeout(() => {
-      take((activeRef.current + 1) % SLIDES.length);
+      take((activeRef.current + 1) % slides.length);
       startDwell();
     }, dwell.current.remaining);
   }, [take]);
@@ -383,14 +421,14 @@ function Reel(): ReactNode {
     }
     soundRef.current ??= new ReelSound({in: soundIn, out: soundOut, film: soundFilm}, () => viewportRef.current);
     const reelSound = soundRef.current;
-    reelSound.setOnMedia(activeRef.current === MEDIA_INDEX);
+    reelSound.setOnMedia(activeRef.current === mediaSlide);
     setSound(true);
     reelSound.enable().catch((error: unknown) => {
       console.error('Feature reel sound failed to load', error);
       reelSound.disable();
       setSound(false);
     });
-    choose(MEDIA_INDEX);
+    choose(mediaSlide);
   }, [sound, soundIn, soundOut, soundFilm, choose]);
   useEffect(() => () => soundRef.current?.dispose(), []);
 
@@ -472,10 +510,10 @@ function Reel(): ReactNode {
             parked = false;
             setStatus('on-air');
             setProgressKey((key) => key + 1);
-            dwell.current.remaining = SLIDES[activeRef.current].dwell;
+            dwell.current.remaining = slides[activeRef.current].dwell;
             // The poster stays up until the slide is back in, as when the reel starts.
             playerRef.current
-              .action('transition.take', {slotId: LANE, stateId: SLIDES[activeRef.current].id})
+              .action('transition.take', {slotId: LANE, stateId: slides[activeRef.current].id})
               .catch(() => undefined)
               .finally(() => setRevealed(true));
             if (tickerRef.current)
@@ -633,7 +671,7 @@ function Reel(): ReactNode {
             </button>
           </div>
           <ol className={styles.rundown} aria-label="Features in the reel">
-            {SLIDES.map((slide, index) => {
+            {slides.map((slide, index) => {
               const isActive = index === active;
               return (
                 <li key={slide.id} className={isActive ? styles.rowActive : undefined}>
@@ -746,7 +784,7 @@ function Reel(): ReactNode {
           className={styles.stage}
           style={backdrop}
           role="group"
-          aria-label={`OGraf Studio feature reel, showing ${SLIDES[active].name}`}
+          aria-label={`OGraf Studio feature reel, showing ${slides[active].name}`}
           onPointerEnter={(event) => event.pointerType === 'mouse' && !expanded && setHold('pointer', true)}
           onPointerLeave={(event) => event.pointerType === 'mouse' && setHold('pointer', false)}
           onPointerMove={onStagePointerMove}
@@ -754,7 +792,7 @@ function Reel(): ReactNode {
           <Poster ref={posterRef} hidden={revealed} />
           <BackdropCamera />
           <div ref={viewportRef} className={`${styles.viewport} ${revealed ? '' : styles.viewportWaiting}`} />
-          {onAir && active === MEDIA_INDEX && !sound && (
+          {onAir && active === mediaSlide && !sound && (
             <button type="button" className={`${styles.stageChip} ${styles.soundChip}`} onClick={toggleSound}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor" d={TOGGLE_ICONS.sound} />
@@ -762,7 +800,7 @@ function Reel(): ReactNode {
               Turn on sound
             </button>
           )}
-          {onAir && active === MONITOR_SLIDE && camera.available && !camera.on && (
+          {onAir && active === monitorSlide && camera.available && !camera.on && (
             <button
               type="button"
               className={`${styles.stageChip} ${styles.cameraChip}`}
@@ -777,7 +815,7 @@ function Reel(): ReactNode {
             </button>
           )}
           {/* OGraf rules can't open a page, so the button drawn in the graphic gets a real link on top. */}
-          {onAir && active === COMMUNITY_SLIDE && (
+          {onAir && active === communitySlide && (
             <a
               className={styles.joinLink}
               href={LINKEDIN_GROUP}
@@ -817,7 +855,7 @@ function Reel(): ReactNode {
               role="group"
               aria-label="Reel controls">
               {bar.grip}
-              {SLIDES.map((slide, index) => (
+              {slides.map((slide, index) => (
                 <button
                   key={slide.id}
                   type="button"
@@ -846,8 +884,8 @@ function Reel(): ReactNode {
 
       {/* The rundown's description folds away on small screens, so it repeats here. */}
       <p className={styles.mobileLine} aria-live="off">
-        {SLIDES[active].line}
-        {active === COMMUNITY_SLIDE && (
+        {slides[active].line}
+        {active === communitySlide && (
           <>
             {' '}
             <a href={LINKEDIN_GROUP} target="_blank" rel="noopener noreferrer">
@@ -912,6 +950,6 @@ function ReelPlaceholder(): ReactNode {
   );
 }
 
-export default function HeroReel(): ReactNode {
-  return <BrowserOnly fallback={<ReelPlaceholder />}>{() => <Reel />}</BrowserOnly>;
+export default function HeroReel({edition = 'live'}: {edition?: ReelEdition}): ReactNode {
+  return <BrowserOnly fallback={<ReelPlaceholder />}>{() => <Reel edition={edition} />}</BrowserOnly>;
 }

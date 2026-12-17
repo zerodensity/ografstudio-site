@@ -1,21 +1,49 @@
 # Homepage feature reel
 
 The hero carousel on the homepage is a real OGraf graphic, not a video or a web animation. It's a
-template set with nine templates in two Transition Logic lanes, exported as one certified coordinated
+template set with ten templates in two Transition Logic lanes, exported as one certified coordinated
 package, `graphics/feature-reel.ograf.zip`, and played by the OGraf web player.
 
-- The **reel** lane holds the eight slides. The surface that glides between them is one shared
+- The **reel** lane holds the nine slides. The surface that glides between them is one shared
   element morphing between its pose in each template.
 - The **ticker** lane holds the ticker. Taking it in makes the surface give up 40 px of height
   through a Transition Logic layout rule, and taking it out gives them back. The band fits the stage's
   corner marks exactly, so `SAFE` and `BAND` in `build.mjs` have to match `.corner` in
   `src/components/HeroReel/styles.module.css`.
 
+## The Studio 0.50 preview
+
+Until Studio 0.50 is announced the site holds two reels:
+
+- `feature-reel.ogs` and `graphics/feature-reel.ograf.zip` are the reel the homepage plays: eight slides,
+  without the Playout slide.
+- `feature-reel-0-50.ogs` and `graphics/feature-reel-0-50.ograf.zip` are the next reel, with the Playout
+  slide as number 08. Only the unlisted page `/preview-0-50/` plays it. That page is the homepage with
+  the other reel (`src/pages/preview-0-50.tsx`); nothing links to it, it asks not to be listed and the
+  sitemap leaves it out.
+
+The rest of this file, `build.mjs` and `export.mjs` describe the next reel and write to the
+`feature-reel` names. To change the next reel before the release, save and export it under the
+`feature-reel-0-50` names.
+
+On release day:
+
+1. Move `feature-reel-0-50.ogs` over `feature-reel.ogs` and
+   `graphics/feature-reel-0-50.ograf.zip` over `graphics/feature-reel.ograf.zip`.
+2. In `src/components/HeroReel/index.tsx` drop `EDITIONS` and the `edition` prop, so the component plays
+   `EVERY_SLIDE` from `feature-reel`. Drop the `reel` prop in `src/pages/index.tsx`.
+3. Delete `src/pages/preview-0-50.tsx`, its entry in the sitemap's `ignorePatterns` in
+   `docusaurus.config.ts` and the `feature-reel-0-50` name in `scripts/extract-graphics.mjs`.
+4. Delete this section.
+
 ## Files
 
 - `build.mjs` authors the whole set through Studio's MCP server, saves `feature-reel.ogs` (the
   editable source) and exports the package. Change the reel here, or open the `.ogs` in Studio. Don't
   do both: running `build.mjs` replaces the `.ogs` and loses anything edited in Studio.
+- `node carousel/build.mjs --add <slide>` adds one slide to the set that is open in Studio and leaves the
+  others as they are. It works for the slides listed in `ADDABLE`; the Playout slide was added this way.
+  Open `feature-reel.ogs` in Studio first (**File > Open from URL** takes a set), then run `export.mjs`.
 - `export.mjs` re-exports the set already open in Studio. `capture.mjs` saves a PNG of each template.
 - `charts-seed.ogs` is an empty template with the Chart.js renderer pinned. `build.mjs` starts from
   it; see "The chart renderer" below.
@@ -168,5 +196,13 @@ node carousel/sound/build-sound.mjs --film bbb_sunflower_1080p_30fps_normal.mp4
 - Plus Jakarta Sans: SIL Open Font License 1.1, `assets/PlusJakartaSans-OFL.txt`.
 - Space Mono: SIL Open Font License 1.1, `assets/SpaceMono-OFL.txt`.
 - OGraf logo: © European Broadcasting Union, MIT licence.
+- Playout slide: the OBS Studio logo, the vMix and CasparCG marks and the Elgato mark are trademarks of
+  their owners, shown only to name the products Studio's Output link, dock and Stream Deck plugin work
+  with. `obs-studio-logo.svg` is the file on Wikimedia Commons. `vmix-mark.png` is cut from the web logo
+  on vmix.com, `casparcg-mark.png` from the logo on casparcg.com, and `elgato-mark-white.png` from the
+  logo in Elgato's media room, made white. None of the owners' usage rules were checked.
+- `stream-deck-body.webp` and `stream-deck-keys.webp`: a drawing of a 15-key Stream Deck, not a photo.
+  The keys are drawn by the plugin's own `apps/stream-deck/src/keyImage.mjs` in Studio, with the site's
+  example posters as thumbnails.
 - LinkedIn mark: a trademark of LinkedIn Corporation, used only to link to the group.
   `linkedin-mark-white.svg` is the Simple Icons drawing, CC0-1.0.

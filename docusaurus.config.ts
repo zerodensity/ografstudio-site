@@ -140,7 +140,8 @@ const config: Config = {
           priority: null,
           // Writes a date as a day, without a time nobody recorded. `datedPosts` decides which pages get one.
           lastmod: 'date',
-          ignorePatterns: LIST_PAGES,
+          // The second is the unlisted copy of the homepage that plays the next reel.
+          ignorePatterns: [...LIST_PAGES, '/preview-0-50/'],
           createSitemapItems: datedPosts,
         },
       } satisfies Preset.Options,
