@@ -33,6 +33,8 @@ Each guide takes one task from start to finish. They follow the same version as 
   your player.
 - [Put Studio's graphic on air in OBS, vMix and CasparCG](/guides/obs-vmix-casparcg): the Output
   link as a Browser source, a Web Browser input and a CasparCG layer, step by step with pictures.
+- [Control Studio's graphics from a Stream Deck](/guides/stream-deck): install the OGraf Studio
+  plugin, then take templates in and out and choose from a template set on the keys.
 - [Share projects from GitHub](/guides/share-from-github): open `.ogs` projects straight from a URL.
 
 ## Going further

@@ -184,7 +184,7 @@ Every one of these acts on the same Live session, so the mixer follows whichever
 - **The Dock**: inside OBS, or in a browser beside vMix or CasparCG.
 - **The Controller**: the full playout page, in a browser on any device on the network.
 - **Stream Deck**: the keys of the OGraf Studio plugin. See
-  [Control Shared Live from Stream Deck](/docs/user-guide/live-playout/stream-deck).
+  [Control Studio's graphics from a Stream Deck](/guides/stream-deck).
 
 Opening another document in Studio changes the graphic at the same link. The mixer needs no change.
 

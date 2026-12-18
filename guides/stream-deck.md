@@ -3,7 +3,6 @@ title: Control Studio's graphics from a Stream Deck
 sidebar_label: Stream Deck
 sidebar_position: 10.5
 description: Step by step, install the OGraf Studio plugin for Stream Deck, then take templates in and out and browse a template set's lanes from the keys.
-unlisted: true
 ---
 
 The OGraf Studio plugin puts Studio's **Live session** on the keys of a Stream Deck. You take the
